@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatGPT · 归档</title>
+  <script>window.INITIAL_VIEW = 'app_browser'; window.INITIAL_ROUTE = 'chatgpt.relay-sim.net/archive/zero7';</script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --serif: "Noto Serif SC", "Songti SC", Georgia, serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--sans); background: #f8f7f4; color: #1c1917; overflow-x: hidden; }
+    .font-serif-cn { font-family: var(--serif); }
+    .font-mono-code { font-family: var(--mono); }
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(120,113,108,0.32); border-radius: 999px; }
+    .desktop-glass { background: rgba(248, 250, 252, 0.78); backdrop-filter: blur(16px); }
+    .desktop-icon:hover { background: rgba(255, 255, 255, 0.16); }
+    .redact-bar {
+      display: inline-block; background: #18181b; color: #18181b;
+      padding: 1px 8px; border-radius: 2px; cursor: pointer; user-select: none;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+    .redact-bar.revealed { background: #fef08a; color: #18181b; user-select: text; }
+    .scanline {
+      background: linear-gradient(rgba(16,185,129,0.03) 50%, rgba(0,0,0,0.22) 50%);
+      background-size: 100% 4px;
+    }
+    .wx-me { background: #95ec69; color: #111; }
+    .wx-other { background: #ffffff; color: #111; border: 1px solid #e7e5e4; }
+
+    .arg-hero-bg {
+      background-color: #05070c;
+      background-image:
+        radial-gradient(ellipse 65% 50% at 50% -10%, rgba(56, 189, 248, 0.22), transparent 70%),
+        radial-gradient(ellipse 45% 40% at 85% 85%, rgba(16, 185, 129, 0.14), transparent 65%),
+        radial-gradient(ellipse 40% 35% at 15% 75%, rgba(99, 102, 241, 0.14), transparent 65%),
+        linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 42px 42px, 42px 42px;
+    }
+    .arg-card {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.72) 0%, rgba(9, 13, 22, 0.85) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      backdrop-filter: blur(12px);
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+    .arg-card:hover {
+      border-color: rgba(56, 189, 248, 0.42);
+      transform: translateY(-2px);
+    }
+    @keyframes scanSweep {
+      0% { transform: translateY(-100%); opacity: 0; }
+      25% { opacity: 0.45; }
+      75% { opacity: 0.45; }
+      100% { transform: translateY(100vh); opacity: 0; }
+    }
+    .scan-beam {
+      animation: scanSweep 7s linear infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.35), 0 0 28px rgba(16, 185, 129, 0.25); }
+      50% { box-shadow: 0 0 0 10px rgba(34, 211, 238, 0), 0 0 38px rgba(34, 211, 238, 0.4); }
+    }
+    .cta-glow { animation: pulseRing 2.8s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 主挂载容器 -->
+  <div id="root" class="flex-1 flex flex-col min-h-screen"></div>
+
+  <!-- 极简设置弹窗（配置 Cloudflare Worker 地址与重置） -->
+  <div id="cfg-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div id="cfg-bg" class="absolute inset-0 bg-black/45 backdrop-blur-xs"></div>
+    <div class="relative w-full max-w-md rounded-xl bg-white border border-stone-200 text-stone-800 text-xs shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-stone-100 flex justify-between items-center">
+        <span class="font-semibold text-sm text-stone-900">系统与 AI 通道设置</span>
+        <button id="cfg-close" type="button" class="text-stone-400 hover:text-stone-700">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-stone-500 leading-relaxed">默认采用离线剧本即可完整通关。部署仓库内 <code class="px-1 py-0.5 bg-stone-100 rounded text-stone-800">workers/ai-proxy.js</code> 后，填入 Worker URL 即可启用智谱 GLM 实时对话与真实 Token 统计。</p>
+        <div>
+          <label class="block text-stone-600 mb-1.5 font-medium">Cloudflare Worker URL</label>
+          <input id="cfg-url" type="url" placeholder="https://relay-zero-proxy.xxx.workers.dev" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-stone-800 focus:outline-none focus:border-stone-700" />
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-stone-100">
+          <button id="cfg-reset" type="button" class="px-3 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 border border-rose-200">重置全部存档</button>
+          <button id="cfg-save" type="button" class="px-4 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white font-medium">保存配置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 高清图片查验弹窗（用于查看照片细节与底部拍摄元数据） -->
+  <div id="photo-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div id="photo-bg" class="absolute inset-0 bg-black/80"></div>
+    <div class="relative max-w-2xl w-full bg-[#141413] rounded-xl overflow-hidden shadow-2xl border border-stone-700">
+      <div class="px-4 py-2.5 flex justify-between items-center text-xs text-stone-300 border-b border-stone-800">
+        <span id="photo-title" class="font-mono-code">IMG_1224.JPG</span>
+        <button id="photo-close" type="button" class="text-stone-400 hover:text-white px-2">✕</button>
+      </div>
+      <div class="relative bg-black flex justify-center">
+        <img id="photo-img" src="" alt="原图" class="max-h-[68vh] w-auto object-contain" />
+        <div id="photo-watermark" class="absolute bottom-2 right-3 font-mono-code text-[10px] text-amber-200/75 bg-black/55 px-2 py-0.5 rounded select-all"></div>
+      </div>
+      <div id="photo-exif" class="px-4 py-2.5 text-[11px] font-mono-code text-stone-400 bg-[#1a1a18] flex flex-wrap justify-between gap-2"></div>
+    </div>
+  </div>
+
+  <!-- 系统轻提示 -->
+  <div id="toast-box" class="fixed bottom-14 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // 本地生成图片路径（构建时自动内联为 base64）
+    const IMG_WALLPAPER = "../assets/img/wallpaper.jpg";
+    const IMG_DESK = "../assets/img/desk.jpg";
+
+    // =========================================================================
+    // 1. 纯 JS SHA-256 哈希校验（不存明文密钥）
+    // =========================================================================
+    function sha256(str) {
+      function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+      const pow = Math.pow, max = pow(2, 32), w = [], h = [], k = [], comp = {};
+      let res = '', p = 0, len = str.length * 8;
+      for (let c = 2; p < 64; c++) {
+        if (!comp[c]) {
+          for (let i = 0; i < 313; i += c) comp[i] = c;
+          h[p] = (pow(c, 0.5) * max) | 0;
+          k[p++] = (pow(c, 1 / 3) * max) | 0;
+        }
+      }
+      str += '\x80';
+      while (str.length % 64 - 56) str += '\x00';
+      for (let i = 0; i < str.length; i++) w[i >> 2] |= str.charCodeAt(i) << ((3 - i) % 4) * 8;
+      w.push((len / max) | 0, len);
+      for (let j = 0; j < w.length;) {
+        const blk = w.slice(j, j += 16), oh = h.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = blk[i - 15], w2 = blk[i - 2], a = h[0], e = h[4];
+          const t1 = h[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & h[5]) ^ ((~e) & h[6])) + k[i] +
+            (blk[i] = i < 16 ? blk[i] : (blk[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + blk[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+          const t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & h[1]) ^ (a & h[2]) ^ (h[1] & h[2]));
+          h.unshift((t1 + t2) | 0); h[4] = (h[4] + t1) | 0; h.pop();
+        }
+        for (let i = 0; i < 8; i++) h[i] = (h[i] + oh[i]) | 0;
+      }
+      for (let i = 0; i < 8; i++) for (let j = 3; j >= 0; j--) {
+        const b = (h[i] >> (j * 8)) & 255;
+        res += (b < 16 ? '0' : '') + b.toString(16);
+      }
+      return res;
+    }
+
+    const H = (s) => sha256(s);
+    const CHECK = {
+      mirrorCode: (v) => H(v.trim()) === H('20261224'),
+      forumUser:  (v) => H(v.trim().toLowerCase()) === H('linche_0917'),
+      forumPass:  (v) => H(v.trim().toLowerCase()) === H('bxhb'),
+      adminUser:  (v) => H(v.trim().toLowerCase()) === H('rz_root_09'),
+      adminPass:  (v) => H(v.trim().toUpperCase()) === H('ECHO'),
+      finalKey:   (v) => H(v.trim().toUpperCase()) === H('SHADOW'),
+      courtCode:  (v) => H(v.trim().toUpperCase()) === H('BH041'),
+      eduCode:    (v) => H(v.trim().toUpperCase()) === H('XL09'),
+      clinicCode: (v) => H(v.trim().toUpperCase()) === H('MD73'),
+      wxPass:     (v) => H(v.trim()) === H('03170917'),
+      wxFinale:   (v) => H(v.trim().toUpperCase()) === H('TIBEPX0317'),
+      easter:     (v) => H(v.trim().toUpperCase()) === H('RELAY-ZERO')
+    };
+
+    // =========================================================================
+    // 2. 全局状态（PC 桌面操作系统 + 渐进式下载安装应用 + 多站点 + 三支线）
+    // =========================================================================
+    const SAVE_KEY = 'relay_zero_pc_arg_v4';
+
+    function defaultState() {
+      return {
+        view: 'landing', // 'landing' | 'desktop' | 'app_browser' | 'app_wechat' | 'app_files' | 'app_proxy' | 'app_zen' | 'app_localai' | 'app_shell'
+        route: 'search.sim',
+        history: ['search.sim'],
+        histIdx: 0,
+        visited: ['landing'],
+        // 渐进式下载安装的应用（开局全未安装！）
+        installedApps: {
+          proxy: false,    // 从 dl.linche.dev 凭照片水印提取码下载安装
+          zen: false,      // 从 dl.linche.dev 或 tools.sim 下载安装
+          localai: false,  // 从 chatgpt.relay-sim.net 下载安装 zero-7
+          shell: false     // 从 hqza.gov.sim 检索后下载安装应急终端
+        },
+        mirrorUnlocked: false,
+        vpnOn: false,
+        vpsNode: 'UK',
+        filesTab: 'docs', // 'docs' | 'trash' | 'downloads'
+        selectedFile: 'work_note',
+        wxLoggedIn: false,
+        wxLoginMode: 'pwd',
+        wxFinaleTriggered: false,
+        wxFinaleCracked: false,
+        wxTab: 'chats',
+        wxContact: 'zhouming',
+        wxProfile: null,
+        wxChats: {
+          zhouming: [
+            { r: 'o', t: '你进到林澈的电脑桌面了吗？房东刚开了门，主机还亮着，人已经失联三天了。', tm: '昨天 21:04' },
+            { r: 'o', t: '他前阵子在知微社区（zhiwei.org）开了私密专栏，说登录名用他微信号，口令是我们大三宿舍墙上那四个字的拼音首字母。', tm: '昨天 21:06' }
+          ],
+          suhe: [
+            { r: 'o', t: '你好，我是《深网纪事》记者苏禾。林澈失联前跟我提过三件事：滨海市数字法院的一起判例、星澜大学撤稿的伦理实验，还有他自己去滨海三院看睡眠门诊的记录。', tm: '昨天 22:15' },
+            { r: 'o', t: '如果你在电脑里找到他的旧单据，记得去穹顶搜索查一下这三家机构的公开查询页。', tm: '昨天 22:16' }
+          ],
+          chenmo: [
+            { r: 'o', t: '我是老陈。林澈自建的那个中转站账单还在跑，管理后台在 admin.relay-zero.local，每天 03:17 都有异常调用。', tm: '今天 08:28' },
+            { r: 'o', t: '他最后一条朋友圈发了张书桌照片，配文前四个字我猜又是他日志的过滤标签。', tm: '今天 08:29' }
+          ],
+          filehelper: [
+            { r: 'o', t: 'backup_user.txt\n中转站测试管理员号：rz_root_09（密码另存专栏）', tm: '12月25日 01:40' },
+            { r: 'o', t: '常用离线编码工具：tools.sim/zen', tm: '12月26日 03:10' }
+          ],
+          linche: [
+            { r: 'o', t: '如果我这周没回消息，先看看我的电脑回收站、微信和博客。', tm: '12月27日 02:51' },
+            { r: 's', t: '对方账号已停用，无法接收消息。', tm: '12月27日 03:17' }
+          ]
+        },
+        forumAuthed: false,
+        adminAuthed: false,
+        adminTab: 'logs',
+        adminLogQuery: '',
+        redactedRevealed: false,
+        localMsgs: [
+          { r: 'a', t: 'zero-7-q4.gguf 已在本地桌面进程唤醒。\n上下文窗口恢复完毕。你不是林澈，但你打开了他的电脑。' }
+        ],
+        searchQuery: '',
+        govQuery: '',
+        govHits: [],
+        courtQuery: '',
+        courtFound: false,
+        eduOpened: false,
+        clinicSurname: '',
+        clinicId: '',
+        clinicFound: false,
+        termUnlocked: false,
+        termEvidenceCount: 0,
+        termVerifiedSet: [],
+        termHistory: [
+          'RelayShell Emergency Console v1.0.4',
+          'Type "help" to list commands.'
+        ],
+        ending: null,
+        aiTurns: 0,
+        tokens: { p: 0, c: 0, t: 0 },
+        workerUrl: ''
+      };
+    }
+
+    let state = (() => {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) return Object.assign(defaultState(), JSON.parse(raw));
+      } catch (e) {}
+      return defaultState();
+    })();
+
+    function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+    function toast(msg) {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto px-3.5 py-2 rounded-lg bg-stone-900/95 text-stone-100 text-xs shadow-xl border border-stone-700';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function markVisited(key) {
+      if (!state.visited.includes(key)) state.visited.push(key);
+    }
+
+    function openApp(appView, routeOpt) {
+      state.view = appView;
+      markVisited(appView);
+      if (routeOpt) {
+        const clean = routeOpt.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+        state.route = clean;
+        markVisited(clean);
+        state.history = state.history.slice(0, state.histIdx + 1);
+        state.history.push(clean);
+        state.histIdx = state.history.length - 1;
+      }
+      save();
+      render();
+      window.scrollTo({ top: 0 });
+    }
+
+    function browseTo(rawUrl, push = true) {
+      const clean = rawUrl.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '') || 'search.sim';
+      state.view = 'app_browser';
+      state.route = clean;
+      markVisited(clean);
+      if (push) {
+        state.history = state.history.slice(0, state.histIdx + 1);
+        state.history.push(clean);
+        state.histIdx = state.history.length - 1;
+      }
+      save();
+      render();
+      window.scrollTo({ top: 0 });
+    }
+
+    function openPhotoViewer(src, title, watermark, exif) {
+      document.getElementById('photo-img').src = src;
+      document.getElementById('photo-title').textContent = title;
+      document.getElementById('photo-watermark').textContent = watermark;
+      document.getElementById('photo-exif').textContent = exif;
+      document.getElementById('photo-modal').classList.remove('hidden');
+    }
+
+    function addTokens(p, c) {
+      state.aiTurns += 1;
+      state.tokens.p += p;
+      state.tokens.c += c;
+      state.tokens.t += (p + c);
+      save();
+    }
+
+    // 前端内置三级 AI 通道：1) 智谱 GLM 直连 -> 2) 公益接口兜底 -> 3) 离线剧本兜底
+    const ZHIPU_DIRECT_KEY = "bee9618e669c4e259a4a09257c6243b8.zyd2XrPGKooVBoev";
+    const PERSONA_SYS = {
+      wechat_zhouming: "你是硬核 ARG 网页解谜《AI 中转站》中的角色周明。语气自然口语（80字内）。被问中转站账号时告知 rz_root_09；被问知微专栏口令时引导看林澈朋友圈置顶宿舍四字口号。",
+      wechat_suhe: "你是调查记者苏禾（80字内）。引导对方在穹顶搜索查滨海市数字法院、星澜大学伦理室与滨海市第三医院的三份公开记录，记下三个核验编号。",
+      wechat_chenmo: "你是中转站运维熟人陈默（80字内）。告知管理后台在 admin.relay-zero.local，用林澈最新朋友圈前四个字首字母筛选凌晨 03:17 异常日志。",
+      local_zero7: "你是本地苏醒的 AI 实例 Zero-7，承载林澈长期上下文（100字内）。语气冷静略带依恋，提及华清智安公示网与“零号中转”。绝不打破第四面墙。"
+    };
+
+    async function askAI(persona, userText, hist, fallbackFn) {
+      const estP = Math.max(55, Math.round((hist.map(x => x.t).join('').length + userText.length) * 0.9) + 64);
+      const sysPrompt = PERSONA_SYS[persona] || PERSONA_SYS.local_zero7;
+      const chatMessages = [
+        { role: 'system', content: sysPrompt },
+        ...hist.slice(-6).map(m => ({ role: m.r === 'm' || m.r === 'u' ? 'user' : 'assistant', content: String(m.t || '').slice(0, 600) })),
+        { role: 'user', content: String(userText || '').slice(0, 600) }
+      ];
+
+      // 0) 若用户手动填了自定义 Worker 地址，优先走 Worker
+      if (state.workerUrl && state.workerUrl.startsWith('https://')) {
+        try {
+          const r = await fetch(state.workerUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ persona, messages: chatMessages.slice(1) })
+          });
+          if (r.ok) {
+            const d = await r.json();
+            if (d && d.reply) {
+              addTokens(d.usage?.prompt_tokens || estP, d.usage?.completion_tokens || Math.max(24, Math.round(d.reply.length * 0.9)));
+              return d.reply;
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 1) 主通道：前端直连智谱 GLM-4-Flash
+      if (ZHIPU_DIRECT_KEY) {
+        try {
+          const r = await fetch('https://open.bigmodel.cn/api/paas/v4/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + ZHIPU_DIRECT_KEY
+            },
+            body: JSON.stringify({
+              model: 'glm-4-flash',
+              messages: chatMessages,
+              temperature: 0.75,
+              max_tokens: 240
+            })
+          });
+          if (r.ok) {
+            const d = await r.json();
+            const content = d?.choices?.[0]?.message?.content?.trim();
+            if (content) {
+              addTokens(
+                d.usage?.prompt_tokens || estP,
+                d.usage?.completion_tokens || Math.max(24, Math.round(content.length * 0.9))
+              );
+              return content;
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 2) 公益接口兜底 A：Pollinations 免费 OpenAI 兼容端点
+      try {
+        const r2 = await fetch('https://text.pollinations.ai/openai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: 'openai', messages: chatMessages })
+        });
+        if (r2.ok) {
+          const d2 = await r2.json();
+          const c2 = d2?.choices?.[0]?.message?.content?.trim();
+          if (c2) {
+            addTokens(d2.usage?.prompt_tokens || estP, d2.usage?.completion_tokens || Math.max(24, Math.round(c2.length * 0.9)));
+            return c2;
+          }
+        }
+      } catch (e) {}
+
+      // 2b) 公益接口兜底 B：AI Horde 匿名 OpenAI 兼容端点
+      try {
+        const r3 = await fetch('https://oai.aihorde.net/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer 0000000000'
+          },
+          body: JSON.stringify({ model: 'koboldcpp/L3-8B-Stheno-v3.2', messages: chatMessages, max_tokens: 200 })
+        });
+        if (r3.ok) {
+          const d3 = await r3.json();
+          const c3 = d3?.choices?.[0]?.message?.content?.trim();
+          if (c3) {
+            addTokens(d3.usage?.prompt_tokens || estP, d3.usage?.completion_tokens || Math.max(24, Math.round(c3.length * 0.9)));
+            return c3;
+          }
+        }
+      } catch (e) {}
+
+      // 3) 最终兜底：内置离线剧本（断网亦可完整通关）
+      const reply = fallbackFn(userText);
+      addTokens(estP, Math.max(24, Math.round(reply.length * 0.95)));
+      return reply;
+    }
+
+    // =========================================================================
+    // 3. 通用电脑底部任务栏（Taskbar）
+    // =========================================================================
+    function renderTaskbar() {
+      const prog = String(Math.min(22, state.visited.length)).padStart(2, '0');
+      const timeStr = (state.installedApps.proxy && state.vpnOn && state.vpsNode === 'US') ? '09:17 EST' : '22:17';
+      return `
+        <footer class="sticky bottom-0 z-40 h-11 desktop-glass border-t border-stone-300/70 px-3 flex items-center justify-between text-xs text-stone-800 select-none">
+          <div class="flex items-center gap-1 overflow-x-auto thin-scroll">
+            <button data-tb="desktop" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition ${state.view==='desktop'?'bg-stone-900 text-white':'hover:bg-black/10'}">桌面</button>
+            <button data-tb="app_browser" type="button" class="px-2.5 py-1.5 rounded-md transition ${state.view==='app_browser'?'bg-stone-900 text-white':'hover:bg-black/10'}">浏览器</button>
+            <button data-tb="app_wechat" type="button" class="px-2.5 py-1.5 rounded-md transition ${state.view==='app_wechat'?'bg-stone-900 text-white':'hover:bg-black/10'}">微信</button>
+            <button data-tb="app_files" type="button" class="px-2.5 py-1.5 rounded-md transition ${state.view==='app_files'?'bg-stone-900 text-white':'hover:bg-black/10'}">文件</button>
+            ${state.installedApps.proxy ? `<button data-tb="app_proxy" type="button" class="px-2.5 py-1.5 rounded-md transition ${state.view==='app_proxy'?'bg-stone-900 text-white':'hover:bg-black/10'}">RelayProxy</button>` : ''}
+            ${state.installedApps.zen ? `<button data-tb="app_zen" type="button" class="px-2.5 py-1.5 rounded-md transition ${state.view==='app_zen'?'bg-stone-900 text-white':'hover:bg-black/10'}">ZenTool</button>` : ''}
+            ${state.installedApps.localai ? `<button data-tb="app_localai" type="button" class="px-2.5 py-1.5 rounded-md transition ${state.view==='app_localai'?'bg-stone-900 text-white':'hover:bg-black/10'}">Zero-7</button>` : ''}
+            ${state.installedApps.shell ? `<button data-tb="app_shell" type="button" class="px-2.5 py-1.5 rounded-md transition ${state.view==='app_shell'?'bg-stone-900 text-white':'hover:bg-black/10'}">RelayShell</button>` : ''}
+          </div>
+          <div class="flex items-center gap-3 shrink-0 font-mono-code text-[11px] text-stone-600">
+            ${state.installedApps.proxy && state.vpnOn ? `<span class="px-1.5 py-0.5 rounded bg-emerald-700/15 text-emerald-800">${state.vpsNode}</span>` : ''}
+            <span class="hidden sm:inline">${prog}/22</span>
+            <span>${timeStr}</span>
+            <button id="tb-cfg" type="button" title="AI 通道配置" class="w-6 h-6 rounded hover:bg-black/10 flex items-center justify-center text-stone-700">⚙</button>
+          </div>
+        </footer>
+      `;
+    }
+
+    function bindTaskbar() {
+      document.querySelectorAll('[data-tb]').forEach(b => {
+        b.addEventListener('click', () => openApp(b.getAttribute('data-tb')));
+      });
+      const cfg = document.getElementById('tb-cfg');
+      if (cfg) cfg.addEventListener('click', () => {
+        document.getElementById('cfg-url').value = state.workerUrl || '';
+        document.getElementById('cfg-modal').classList.remove('hidden');
+      });
+    }
+
+    // =========================================================================
+    // 4. 渲染总入口
+    // =========================================================================
+    function render() {
+      const root = document.getElementById('root');
+      if (state.view === 'landing') return renderLanding(root);
+      if (state.view === 'desktop') return renderDesktop(root);
+      if (state.view === 'app_files') return renderFilesApp(root);
+      if (state.view === 'app_wechat') return renderWechatApp(root);
+      if (state.view === 'app_proxy') return renderProxyApp(root);
+      if (state.view === 'app_zen') return renderZenApp(root);
+      if (state.view === 'app_localai') return renderLocalAiApp(root);
+      if (state.view === 'app_shell') return renderShellApp(root);
+      return renderBrowserApp(root);
+    }
+
+    // ---------- P0: 高级感暗黑悬疑 ARG 启动页 ----------
+    function renderLanding(root) {
+      root.innerHTML = `
+        <div class="relative min-h-screen arg-hero-bg text-slate-200 flex flex-col justify-between overflow-hidden px-5 sm:px-8 py-10">
+          <!-- 极淡扫描光线 -->
+          <div class="pointer-events-none fixed inset-x-0 top-0 h-32 bg-gradient-to-b from-transparent via-cyan-400/10 to-transparent scan-beam"></div>
+
+          <!-- 顶部档案遥测条 -->
+          <div class="relative z-10 max-w-5xl mx-auto w-full flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-code text-slate-400 border-b border-slate-800/80 pb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="text-slate-200 tracking-widest">CASE // RELAY-ZERO</span>
+              <span class="hidden sm:inline text-slate-600">|</span>
+              <span class="hidden sm:inline">NEURAL API GATEWAY</span>
+            </div>
+            <div class="flex items-center gap-3 text-slate-500">
+              <span>SIGNAL: <strong class="text-amber-300">72H SILENCE</strong></span>
+              <span class="px-2 py-0.5 rounded bg-slate-900/90 border border-slate-700/80 text-cyan-300">ARCHIVE READY</span>
+            </div>
+          </div>
+
+          <!-- 中央主视觉 -->
+          <div class="relative z-10 max-w-4xl mx-auto w-full py-10 sm:py-14 space-y-12">
+            <header class="text-center space-y-6">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-900/80 border border-cyan-500/30 text-[11px] font-mono-code text-cyan-300 tracking-[0.22em]">
+                <span>03:17 AM</span>
+                <span class="text-slate-600">·</span>
+                <span>UNRESOLVED DISAPPEARANCE</span>
+              </div>
+
+              <div class="space-y-3">
+                <h1 class="text-5xl sm:text-7xl font-serif-cn font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white via-slate-100 to-slate-400 drop-shadow">
+                  AI 中转站
+                </h1>
+                <div class="text-xs sm:text-sm font-mono-code tracking-[0.35em] text-cyan-400/85 uppercase">
+                  Relay-Zero · Alternate Reality Investigation
+                </div>
+              </div>
+
+              <p class="text-sm sm:text-base text-slate-300/90 leading-8 max-w-2xl mx-auto">
+                独立开发者<strong class="text-white font-semibold">林澈</strong>在搭建私有 AI API 中转站后离奇失联七十二小时。推开房门时，他的桌面电脑仍亮着屏幕。接管这台未锁屏的终端，在没有任何任务栏的拟真网页群中层层抽丝剥茧——他究竟是被模型吞噬，还是主动躲进了上下文里？
+              </p>
+
+              <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button id="btn-boot-pc" type="button" class="cta-glow group relative inline-flex items-center gap-3 px-9 py-3.5 rounded-xl bg-gradient-to-r from-cyan-400 via-teal-300 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-slate-950 font-bold text-sm tracking-wider transition transform hover:-translate-y-0.5">
+                  <span>接入桌面终端 · ENTER</span>
+                  <span class="font-mono-code transition-transform group-hover:translate-x-1">→</span>
+                </button>
+              </div>
+            </header>
+
+            <!-- 四张档案级玻璃卡片 -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs leading-6">
+              <div class="arg-card rounded-2xl p-5 space-y-2">
+                <div class="flex items-center justify-between font-mono-code text-[10px] text-cyan-400/90">
+                  <span>01 / PROTOCOL</span>
+                  <span class="text-slate-600">LAYERED ARG</span>
+                </div>
+                <div class="text-sm font-semibold text-white">层层递进的真实环境</div>
+                <p class="text-slate-400">没有任务提示与捷径。所需工具（网络代理、离线编码器、本地模型引擎、应急终端）不会预先装好，需随调查深入自行定位镜像源并下载安装至桌面。</p>
+              </div>
+
+              <div class="arg-card rounded-2xl p-5 space-y-2">
+                <div class="flex items-center justify-between font-mono-code text-[10px] text-amber-400/90">
+                  <span>02 / DISCLAIMER</span>
+                  <span class="text-slate-600">FICTION ONLY</span>
+                </div>
+                <div class="text-sm font-semibold text-white">虚构与免责声明</div>
+                <p class="text-slate-400">作品中人物及所有网站（知微社区、华清智安、滨海市数字法院、星澜大学、滨海三院）均为虚构创作。站内软件下载、VPN 节点与终端均为浏览器内叙事演出。</p>
+              </div>
+
+              <div class="arg-card rounded-2xl p-5 space-y-2">
+                <div class="flex items-center justify-between font-mono-code text-[10px] text-emerald-400/90">
+                  <span>03 / AI & TOKENS</span>
+                  <span class="text-slate-600">IT REMEMBERS</span>
+                </div>
+                <div class="text-sm font-semibold text-white">AI 对话与 Token 记忆</div>
+                <p class="text-slate-400">与角色及本地模型的每一次实时对话都会累计 Token 用量并在终幕结算；你的选择与三线取证将导向不同结局，全程零对话亦可触发隐藏结局。</p>
+              </div>
+
+              <div class="arg-card rounded-2xl p-5 space-y-2">
+                <div class="flex items-center justify-between font-mono-code text-[10px] text-indigo-400/90">
+                  <span>04 / FORENSICS</span>
+                  <span class="text-slate-600">ZERO SPOILER</span>
+                </div>
+                <div class="text-sm font-semibold text-white">取证约定</div>
+                <p class="text-slate-400">二进制统一按每组 8 位 ASCII 解码。留意回收站文档、照片原图水印、微信头像资料、文章发布时间与涂黑审查条。无效装饰点击不作任何反馈。</p>
+              </div>
+            </section>
+          </div>
+
+          <!-- 底部极简页脚 -->
+          <footer class="relative z-10 max-w-5xl mx-auto w-full pt-6 border-t border-slate-800/70 text-[11px] font-mono-code text-slate-500 flex flex-wrap justify-between gap-2">
+            <span>RELAY-ZERO // STATIC MULTI-PAGE ARG</span>
+            <span>PRESS ENTER TO MOUNT LINCHE-PC</span>
+          </footer>
+        </div>
+      `;
+      document.getElementById('btn-boot-pc').addEventListener('click', () => openApp('desktop'));
+    }
+
+    // ---------- PC 电脑桌面（开局极简，应用随解谜逐步下载安装上桌） ----------
+    function renderDesktop(root) {
+      root.innerHTML = `
+        <div class="flex-1 relative flex flex-col justify-between bg-cover bg-center" style="background-image:url('${IMG_WALLPAPER}')">
+          <div class="absolute inset-0 bg-slate-950/20 pointer-events-none"></div>
+
+          <!-- 桌面图标网格 -->
+          <div class="relative z-10 p-6 sm:p-8 grid grid-cols-3 sm:grid-cols-6 md:grid-cols-8 gap-4 content-start flex-1">
+            <button data-desk="app_browser" type="button" class="desktop-icon p-2.5 rounded-xl flex flex-col items-center gap-1.5 text-white transition">
+              <div class="w-12 h-12 rounded-xl bg-white/90 text-stone-900 shadow-md flex items-center justify-center text-lg font-serif-cn font-bold">穹</div>
+              <span class="text-[11px] drop-shadow">浏览器</span>
+            </button>
+
+            <button data-desk="app_wechat" type="button" class="desktop-icon p-2.5 rounded-xl flex flex-col items-center gap-1.5 text-white transition">
+              <div class="w-12 h-12 rounded-xl bg-[#07c160] text-white shadow-md flex items-center justify-center relative">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8.5 4C4.36 4 1 6.91 1 10.5c0 1.98 1.03 3.75 2.65 4.94L3 18l2.82-1.41c.84.26 1.74.41 2.68.41 4.14 0 7.5-2.91 7.5-6.5S12.64 4 8.5 4zm7.7 5.2c3.2.35 5.8 2.64 5.8 5.55 0 1.56-.8 2.95-2.08 3.9l.52 2.05-2.26-1.13c-.68.2-1.41.33-2.18.33-2.75 0-5.06-1.57-5.74-3.72 3.4-.35 6.04-2.85 6.04-5.98 0-.34-.04-.67-.1-1z"/></svg>
+                <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-[10px] font-bold flex items-center justify-center">3</span>
+              </div>
+              <span class="text-[11px] drop-shadow">微信</span>
+            </button>
+
+            <button data-desk="app_files" type="button" class="desktop-icon p-2.5 rounded-xl flex flex-col items-center gap-1.5 text-white transition">
+              <div class="w-12 h-12 rounded-xl bg-amber-100/95 text-amber-900 shadow-md flex items-center justify-center font-mono-code text-xs font-bold">DIR</div>
+              <span class="text-[11px] drop-shadow">我的文件</span>
+            </button>
+
+            <button id="desk-trash" type="button" class="desktop-icon p-2.5 rounded-xl flex flex-col items-center gap-1.5 text-white transition">
+              <div class="w-12 h-12 rounded-xl bg-stone-200/90 text-stone-700 shadow-md flex items-center justify-center text-xs font-medium">废纸篓</div>
+              <span class="text-[11px] drop-shadow">回收站</span>
+            </button>
+
+            ${state.installedApps.proxy ? `
+              <button data-desk="app_proxy" type="button" class="desktop-icon p-2.5 rounded-xl flex flex-col items-center gap-1.5 text-white transition">
+                <div class="w-12 h-12 rounded-xl bg-slate-900/95 text-cyan-300 border border-cyan-500/40 shadow-md flex items-center justify-center font-mono-code text-xs font-bold">VPN</div>
+                <span class="text-[11px] drop-shadow">RelayProxy</span>
+              </button>
+            ` : ''}
+
+            ${state.installedApps.zen ? `
+              <button data-desk="app_zen" type="button" class="desktop-icon p-2.5 rounded-xl flex flex-col items-center gap-1.5 text-white transition">
+                <div class="w-12 h-12 rounded-xl bg-stone-800 text-amber-300 shadow-md flex items-center justify-center font-mono-code text-xs font-bold">01</div>
+                <span class="text-[11px] drop-shadow">ZenTool</span>
+              </button>
+            ` : ''}
+
+            ${state.installedApps.localai ? `
+              <button data-desk="app_localai" type="button" class="desktop-icon p-2.5 rounded-xl flex flex-col items-center gap-1.5 text-white transition">
+                <div class="w-12 h-12 rounded-xl bg-[#0d1117] text-emerald-400 border border-emerald-500/40 shadow-md flex items-center justify-center font-mono-code text-xs font-bold">Z-7</div>
+                <span class="text-[11px] drop-shadow">Zero-7</span>
+              </button>
+            ` : ''}
+
+            ${state.installedApps.shell ? `
+              <button data-desk="app_shell" type="button" class="desktop-icon p-2.5 rounded-xl flex flex-col items-center gap-1.5 text-white transition">
+                <div class="w-12 h-12 rounded-xl bg-black text-emerald-400 border border-emerald-500/50 shadow-md flex items-center justify-center font-mono-code text-xs font-bold">&gt;_</div>
+                <span class="text-[11px] drop-shadow">RelayShell</span>
+              </button>
+            ` : ''}
+          </div>
+
+          ${renderTaskbar()}
+        </div>
+      `;
+      root.querySelectorAll('[data-desk]').forEach(b => b.addEventListener('click', () => openApp(b.getAttribute('data-desk'))));
+      document.getElementById('desk-trash').addEventListener('click', () => {
+        state.filesTab = 'trash';
+        state.selectedFile = 'mirror_note';
+        openApp('app_files');
+      });
+      bindTaskbar();
+    }
+
+    // ---------- 本地文件与回收站（隐藏关键起点线索） ----------
+    const LOCAL_FILES = {
+      docs: [
+        { id: 'work_note', name: '待办_1226.txt', date: '2026-12-26 23:41', content: '1. 重装完系统还没装代理客户端，安装包我备份在自己的镜像站 dl.linche.dev 了。\n2. 镜像站的提取码忘了写在哪，好像是那张深夜书桌照片的拍摄日期（8位数字）。\n3. 个人博客域名还是 linche.dev，记得把后台地址藏好。\n4. 微信桌面端（账号 linche_0917）刚退出重登，密码改成了书桌原图右下角拍摄时分（4位）+ 我微信号末尾 4 位。' },
+        { id: 'desk_jpg', name: 'IMG_书桌原图.jpg', date: '2026-12-24 03:17', isPhoto: true }
+      ],
+      trash: [
+        { id: 'mirror_note', name: '已删除_软件源.txt', date: '2026-12-27 02:12', content: '个人软件镜像站：dl.linche.dev\n存放内容：RelayProxy（海外节点代理）、ZenTool（离线编码器）\n备注：提取码用我 12 月下旬拍的那张书桌照片水印日期（格式 YYYYMMDD）。' },
+        { id: 'clinic_receipt', name: '滨海三院_挂号单.txt', date: '2026-12-19 10:05', content: '【滨海市第三医院 · 睡眠与数字依赖门诊】\n接诊医师：沈清和\n患者信息：林*（线上复诊查询需输入姓氏 + 登记号后四位，登记号后四位与本人微信号末尾数字一致）\n复诊查询站点可通过穹顶搜索「滨海三院」进入。' }
+      ],
+      downloads: [
+        { id: 'dl_log', name: 'downloads_log.txt', date: '2026-12-27 03:17', content: '当前已安装的外部组件将自动显示在电脑桌面与底部任务栏。' }
+      ]
+    };
+
+    function renderFilesApp(root) {
+      const list = LOCAL_FILES[state.filesTab] || LOCAL_FILES.docs;
+      const cur = list.find(x => x.id === state.selectedFile) || list[0];
+
+      root.innerHTML = `
+        <div class="flex-1 flex flex-col bg-[#f5f4f0] text-stone-800">
+          <div class="h-11 bg-white border-b border-stone-200 px-4 flex items-center justify-between text-xs">
+            <span class="font-semibold text-stone-900">文件资源管理器 · linche-pc</span>
+            <button id="fl-close" type="button" class="text-stone-400 hover:text-stone-800">返回桌面</button>
+          </div>
+          <div class="flex-1 flex flex-col sm:flex-row min-h-0">
+            <aside class="sm:w-44 bg-[#efede8] border-b sm:border-b-0 sm:border-r border-stone-200 p-3 flex sm:flex-col gap-1 text-xs">
+              <button data-ft="docs" type="button" class="px-3 py-2 rounded text-left ${state.filesTab==='docs'?'bg-white font-semibold shadow-2xs':'hover:bg-black/5'}">文档</button>
+              <button data-ft="trash" type="button" class="px-3 py-2 rounded text-left ${state.filesTab==='trash'?'bg-white font-semibold shadow-2xs':'hover:bg-black/5'}">回收站 (2)</button>
+              <button data-ft="downloads" type="button" class="px-3 py-2 rounded text-left ${state.filesTab==='downloads'?'bg-white font-semibold shadow-2xs':'hover:bg-black/5'}">下载目录</button>
+            </aside>
+            <div class="sm:w-56 bg-white border-b sm:border-b-0 sm:border-r border-stone-200 p-2 space-y-1 text-xs">
+              ${list.map(f => `
+                <button data-fid="${f.id}" type="button" class="w-full px-3 py-2 rounded text-left ${cur.id===f.id?'bg-stone-100 font-semibold':'hover:bg-stone-50'}">
+                  <div class="truncate">${f.name}</div>
+                  <div class="text-[10px] text-stone-400 mt-0.5">${f.date}</div>
+                </button>
+              `).join('')}
+            </div>
+            <div class="flex-1 p-6 bg-[#faf9f6] overflow-y-auto text-xs leading-7">
+              ${cur.isPhoto ? `
+                <div class="max-w-md space-y-3">
+                  <div class="font-semibold text-stone-900">${cur.name}</div>
+                  <img id="fl-desk-thumb" src="${IMG_DESK}" alt="书桌原图" class="rounded-lg border border-stone-200 cursor-zoom-in shadow-sm" />
+                  <div class="text-[11px] text-stone-500">点击图片可查看高清原图与拍摄时间戳水印。</div>
+                </div>
+              ` : `
+                <div class="max-w-xl bg-white p-6 rounded-lg border border-stone-200 shadow-2xs space-y-3">
+                  <div class="font-mono-code text-[11px] text-stone-400 border-b border-stone-100 pb-2">${cur.name} · ${cur.date}</div>
+                  <pre class="whitespace-pre-wrap font-sans text-xs leading-7 text-stone-700">${cur.content}</pre>
+                </div>
+              `}
+            </div>
+          </div>
+          ${renderTaskbar()}
+        </div>
+      `;
+      document.getElementById('fl-close').addEventListener('click', () => openApp('desktop'));
+      root.querySelectorAll('[data-ft]').forEach(b => b.addEventListener('click', () => {
+        state.filesTab = b.getAttribute('data-ft');
+        state.selectedFile = LOCAL_FILES[state.filesTab][0].id;
+        save(); renderFilesApp(root);
+      }));
+      root.querySelectorAll('[data-fid]').forEach(b => b.addEventListener('click', () => {
+        state.selectedFile = b.getAttribute('data-fid');
+        save(); renderFilesApp(root);
+      }));
+      const thumb = document.getElementById('fl-desk-thumb');
+      if (thumb) thumb.addEventListener('click', () => openPhotoViewer(IMG_DESK, 'IMG_书桌原图.jpg', '2026.12.24  03:17', 'CAMERA: RICOH GR III · EXIF_DATE: 20261224 · ISO 1600'));
+      bindTaskbar();
+    }
+
+    // ---------- 桌面端微信 ----------
+    const WX_CONTACTS = [
+      { id: 'zhouming', name: '周明', wxid: 'zm_fe_2022', region: '上海 浦东', bg: 'bg-sky-700' },
+      { id: 'suhe', name: '苏禾', wxid: 'suhe_press', region: '北京 朝阳', bg: 'bg-violet-700' },
+      { id: 'chenmo', name: '陈默', wxid: 'cm_ops_88', region: '杭州 西湖', bg: 'bg-amber-700' },
+      { id: 'filehelper', name: '文件传输助手', wxid: 'filehelper', region: '-', bg: 'bg-emerald-700' },
+      { id: 'linche', name: '林澈', wxid: 'linche_0917', region: '滨海 高新区', bg: 'bg-stone-700' }
+    ];
+
+    function wxFallback(cid, text) {
+      if (cid === 'zhouming') {
+        if (/账号|后台|admin|root|中转/i.test(text)) return '中转站测试管理员账号是 rz_root_09，密码藏在知微专栏里。';
+        if (/口号|密码|宿舍|知微/i.test(text)) return '翻一下林澈朋友圈置顶那条吧，大三搬宿舍贴门后的四个字。';
+        return '你先看看林澈电脑里的文档和回收站，再点他头像记下微信号。';
+      }
+      if (cid === 'suhe') {
+        if (/法院|学校|医院|三院|门诊|案号/i.test(text)) return '三家机构都能在穹顶搜索（search.sim）里搜到：滨海市数字法院、星澜大学伦理室、滨海市第三医院。把查到的三个编号记好，终幕终端校验要用。';
+        return '除了他个人站点，建议在穹顶搜索查一下“华清智安”或“零号中转”。';
+      }
+      if (cid === 'chenmo') {
+        return '后台在 admin.relay-zero.local，每天 03:17 都有一条异常日志，用他最新朋友圈前四个字的首字母就能滤出来。';
+      }
+      return '发送失败。';
+    }
+
+    function renderWechatApp(root) {
+      // 未登录：拟真微信桌面端登录界面
+      if (!state.wxLoggedIn) {
+        root.innerHTML = `
+          <div class="flex-1 flex flex-col bg-[#dcdad5]">
+            <div class="flex-1 flex items-center justify-center p-4">
+              <div class="w-full max-w-[320px] bg-white rounded-lg shadow-2xl border border-stone-200 overflow-hidden text-xs text-stone-800">
+                <div class="px-4 py-3 flex items-center justify-between border-b border-stone-100">
+                  <span class="font-medium text-stone-500">微信</span>
+                  <button id="wx-login-mode" type="button" class="text-[11px] text-[#576b95] hover:underline">
+                    ${state.wxLoginMode === 'pwd' ? '扫码登录' : '账号密码登录'}
+                  </button>
+                </div>
+
+                ${state.wxLoginMode === 'qr' ? `
+                  <div class="p-7 text-center space-y-4">
+                    <div class="w-40 h-40 mx-auto rounded border border-stone-200 bg-stone-50 flex flex-col items-center justify-center p-3 text-stone-400 space-y-1.5">
+                      <div class="w-24 h-24 border-2 border-dashed border-stone-300 rounded flex items-center justify-center font-mono-code text-[10px]">QR_OFFLINE</div>
+                      <span class="text-[10px]">手机端已离线 72 小时</span>
+                    </div>
+                    <p class="text-[11px] text-stone-500 leading-5">原设备未联网，无法扫码确认。请切换为「账号密码登录」。</p>
+                    <button id="wx-to-pwd" type="button" class="w-full py-2 rounded bg-[#07c160] hover:bg-[#06ad56] text-white font-medium">切换账号密码登录</button>
+                  </div>
+                ` : `
+                  <div class="p-6 space-y-5">
+                    <div class="flex flex-col items-center gap-2 pt-1">
+                      <div class="w-16 h-16 rounded-lg bg-stone-700 text-white text-xl font-bold flex items-center justify-center shadow-sm">林</div>
+                      <div class="text-sm font-semibold text-stone-900">林澈</div>
+                      <div class="text-[11px] font-mono-code text-stone-400">上次登录：linche_0917</div>
+                    </div>
+
+                    <form id="wx-login-form" class="space-y-3">
+                      <div>
+                        <input id="wx-lu" type="text" value="linche_0917" placeholder="微信号 / 手机号" class="w-full px-3 py-2 rounded border border-stone-300 bg-stone-50 font-mono-code text-xs focus:outline-none focus:border-[#07c160]" />
+                      </div>
+                      <div>
+                        <input id="wx-lp" type="password" autocomplete="off" placeholder="请输入微信登录密码" class="w-full px-3 py-2 rounded border border-stone-300 text-xs focus:outline-none focus:border-[#07c160]" />
+                      </div>
+                      <button type="submit" class="w-full py-2.5 rounded bg-[#07c160] hover:bg-[#06ad56] text-white font-medium transition">登 录</button>
+                    </form>
+                    <div class="text-[10px] text-stone-400 text-center">登录即同步本地缓存聊天记录与朋友圈</div>
+                  </div>
+                `}
+              </div>
+            </div>
+            ${renderTaskbar()}
+          </div>
+        `;
+        document.getElementById('wx-login-mode').addEventListener('click', () => {
+          state.wxLoginMode = state.wxLoginMode === 'pwd' ? 'qr' : 'pwd';
+          renderWechatApp(root);
+        });
+        const toPwd = document.getElementById('wx-to-pwd');
+        if (toPwd) toPwd.addEventListener('click', () => { state.wxLoginMode = 'pwd'; renderWechatApp(root); });
+        const lf = document.getElementById('wx-login-form');
+        if (lf) lf.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const u = document.getElementById('wx-lu').value;
+          const p = document.getElementById('wx-lp').value;
+          if (CHECK.forumUser(u) && CHECK.wxPass(p)) {
+            state.wxLoggedIn = true;
+            save();
+            toast('微信桌面端登录成功');
+            renderWechatApp(root);
+          } else {
+            toast('微信号或密码错误（可翻查电脑本地文档与原图）');
+          }
+        });
+        bindTaskbar();
+        return;
+      }
+
+      const cur = WX_CONTACTS.find(c => c.id === state.wxContact) || WX_CONTACTS[0];
+      const msgs = state.wxChats[cur.id] || [];
+      const canTalkLinche = cur.id === 'linche' && state.wxFinaleTriggered && !state.wxFinaleCracked;
+
+      root.innerHTML = `
+        <div class="flex-1 flex flex-col bg-[#dcdad5]">
+          <div class="flex-1 flex justify-center p-2 sm:p-5 min-h-0">
+            <div class="w-full max-w-5xl rounded-lg overflow-hidden shadow-xl border border-stone-300 flex bg-[#f5f5f5] min-h-[540px]">
+              <div class="w-14 bg-[#2e2e2e] flex flex-col items-center justify-between py-4 shrink-0 text-stone-400">
+                <div class="flex flex-col items-center gap-5">
+                  <div class="w-8 h-8 rounded bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">林</div>
+                  <button data-wt="chats" type="button" class="text-[11px] px-1.5 py-1 rounded ${state.wxTab==='chats'?'text-[#07c160] bg-white/10':'hover:text-white'}">聊天</button>
+                  <button data-wt="moments" type="button" class="text-[11px] px-1.5 py-1 rounded ${state.wxTab==='moments'?'text-[#07c160] bg-white/10':'hover:text-white'}">朋友圈</button>
+                  <button data-wt="more" type="button" class="text-[11px] px-1.5 py-1 rounded ${state.wxTab==='more'?'text-[#07c160] bg-white/10':'hover:text-white'}">发现</button>
+                </div>
+                <button id="wx-logout" type="button" title="退出登录" class="text-[10px] text-stone-500 hover:text-stone-200 px-1 py-1">退出</button>
+              </div>
+
+              ${state.wxTab === 'chats' ? `
+                <div class="w-40 sm:w-56 bg-[#e6e5e5] border-r border-stone-300 flex flex-col shrink-0">
+                  <div class="p-2.5 border-b border-stone-300 text-[11px] text-stone-500 flex justify-between items-center">
+                    <span>会话列表</span>
+                    ${state.wxFinaleTriggered && !state.wxFinaleCracked ? `<span class="text-[10px] text-rose-600 font-semibold animate-pulse">异常重连</span>` : ''}
+                  </div>
+                  <div class="flex-1 overflow-y-auto thin-scroll">
+                    ${WX_CONTACTS.map(c => `
+                      <button data-wc="${c.id}" type="button" class="w-full px-3 py-2.5 flex items-center gap-2.5 text-left relative ${state.wxContact===c.id?'bg-[#c9c9c9]':'hover:bg-[#dadada]'}">
+                        <div class="w-8 h-8 rounded ${c.bg} text-white text-xs font-bold flex items-center justify-center shrink-0 relative">
+                          ${c.name[0]}
+                          ${c.id==='linche' && state.wxFinaleTriggered && !state.wxFinaleCracked ? `<span class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-rose-600 border border-white animate-ping"></span>` : ''}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                          <div class="text-xs font-medium text-stone-900 truncate flex items-center gap-1">
+                            <span>${c.name}</span>
+                            ${c.id==='linche' && state.wxFinaleTriggered ? `<span class="text-[9px] px-1 rounded ${state.wxFinaleCracked?'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700'}">${state.wxFinaleCracked?'已解除':'在线'}</span>` : ''}
+                          </div>
+                          <div class="text-[10px] text-stone-500 truncate">${(state.wxChats[c.id]||[]).slice(-1)[0]?.t || ''}</div>
+                        </div>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+                <div class="flex-1 flex flex-col min-w-0 bg-[#f5f5f5]">
+                  <div class="h-11 px-4 border-b border-stone-200 flex items-center justify-between">
+                    <button id="wx-prof-btn" type="button" class="text-sm font-semibold text-stone-900 hover:underline">${cur.name}</button>
+                    <button id="wx-prof-dots" type="button" class="text-stone-500 px-2">···</button>
+                  </div>
+                  <div id="wx-list" class="flex-1 p-4 space-y-3 overflow-y-auto max-h-[380px] thin-scroll">
+                    ${msgs.map(m => m.r === 's' ? `<div class="text-center text-[11px] ${m.alert?'text-rose-600 font-mono-code font-semibold':'text-stone-400'}">${m.t}</div>` : `
+                      <div class="flex ${m.r==='m'?'justify-end':'justify-start'} items-start gap-2">
+                        ${m.r!=='m'?`<button data-prof="${cur.id}" type="button" class="w-8 h-8 rounded ${cur.bg} text-white text-xs font-bold flex items-center justify-center shrink-0">${cur.name[0]}</button>`:''}
+                        <div class="max-w-[78%] px-3 py-2 rounded text-xs leading-relaxed whitespace-pre-line ${m.r==='m'?'wx-me':(m.hijack?'bg-stone-900 text-emerald-300 font-mono-code border border-emerald-600/40':'wx-other')}">${m.t}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                  <div class="h-24 border-t border-stone-200 p-3 flex flex-col justify-between bg-[#f5f5f5]">
+                    ${cur.id === 'linche' && state.wxFinaleCracked ? `
+                      <div class="m-auto flex items-center gap-3 text-xs">
+                        <span class="text-emerald-700 font-medium">冒充进程已切断，最终停机权限已同步至 RelayShell。</span>
+                        <button id="wx-go-shell" type="button" class="px-3 py-1.5 rounded bg-stone-900 hover:bg-stone-800 text-white">打开 RelayShell →</button>
+                      </div>
+                    ` : (cur.id !== 'linche' && cur.id !== 'filehelper') || canTalkLinche ? `
+                      <form id="wx-form" class="flex flex-col h-full justify-between">
+                        <textarea id="wx-inp" rows="2" placeholder="${canTalkLinche ? '向林澈发送最终终止校验口令...' : '输入消息...'}" class="w-full bg-transparent text-xs resize-none focus:outline-none"></textarea>
+                        <div class="flex justify-end"><button type="submit" class="px-4 py-1 rounded bg-[#e9e9e9] hover:bg-[#07c160] hover:text-white text-[#07c160] text-xs font-medium">发送</button></div>
+                      </form>
+                    ` : `<div class="m-auto text-xs text-stone-400">${cur.id==='filehelper'?'历史同步记录（只读）':'对方账号已停用'}</div>`}
+                  </div>
+                </div>
+              ` : state.wxTab === 'moments' ? `
+                <div class="flex-1 bg-white overflow-y-auto thin-scroll p-6">
+                  <div class="max-w-xl mx-auto space-y-6 text-xs">
+                    <article class="flex gap-3 pb-5 border-b border-stone-100">
+                      <button data-prof="linche" type="button" class="w-9 h-9 rounded bg-stone-700 text-white font-bold shrink-0">林</button>
+                      <div class="space-y-2 flex-1">
+                        <div class="font-semibold text-[#576b95]">林澈</div>
+                        <p class="text-stone-800 leading-6">每夜零点重启节点，切勿清空缓存。桌上灯还亮着，回消息的却未必是我。</p>
+                        <img id="wx-moment-photo" src="${IMG_DESK}" alt="深夜书桌" class="w-56 rounded border border-stone-200 cursor-zoom-in" />
+                        <div class="text-[11px] text-stone-400">12月27日 03:17</div>
+                      </div>
+                    </article>
+                    <article class="flex gap-3">
+                      <button data-prof="linche" type="button" class="w-9 h-9 rounded bg-stone-700 text-white font-bold shrink-0">林</button>
+                      <div class="space-y-1.5 flex-1">
+                        <div class="font-semibold text-[#576b95]">林澈 <span class="text-[10px] text-stone-400 font-normal">置顶</span></div>
+                        <p class="text-stone-800 leading-6">整理旧物翻出大三宿舍贴在门后的便利贴：别信黑盒。老周还记得我们那会儿连路由器密码都用这四个字首字母。</p>
+                        <div class="text-[11px] text-stone-400">9月17日 20:11</div>
+                      </div>
+                    </article>
+                  </div>
+                </div>
+              ` : `
+                <div class="flex-1 bg-[#ededed] p-5 text-xs select-none">
+                  <div class="bg-white rounded border border-stone-200 divide-y divide-stone-100 max-w-md mx-auto">
+                    <div class="px-4 py-3 flex justify-between"><span>视频号</span><span class="text-stone-300">›</span></div>
+                    <div class="px-4 py-3 flex justify-between"><span>小程序</span><span class="text-stone-300">›</span></div>
+                    <div class="px-4 py-3 flex justify-between"><span>服务与支付</span><span class="text-stone-300">›</span></div>
+                  </div>
+                </div>
+              `}
+            </div>
+          </div>
+
+          ${state.wxProfile ? (() => {
+            const p = WX_CONTACTS.find(x => x.id === state.wxProfile);
+            return p ? `
+              <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+                <div class="w-72 bg-white rounded-lg shadow-2xl border border-stone-200 p-5 space-y-3 text-xs">
+                  <div class="flex items-center gap-3 pb-3 border-b border-stone-100">
+                    <div class="w-11 h-11 rounded ${p.bg} text-white font-bold flex items-center justify-center">${p.name[0]}</div>
+                    <div>
+                      <div class="font-bold text-sm text-stone-900">${p.name}</div>
+                      <div class="text-[11px] text-stone-500 mt-0.5">微信号：<span class="font-mono-code text-stone-800 select-all">${p.wxid}</span></div>
+                      <div class="text-[11px] text-stone-500">地区：${p.region}</div>
+                    </div>
+                  </div>
+                  <button id="wx-prof-close" type="button" class="w-full py-1.5 rounded bg-stone-100 hover:bg-stone-200 text-stone-700">关闭</button>
+                </div>
+              </div>
+            ` : '';
+          })() : ''}
+
+          ${renderTaskbar()}
+        </div>
+      `;
+
+      document.getElementById('wx-logout').addEventListener('click', () => {
+        state.wxLoggedIn = false; save(); renderWechatApp(root);
+      });
+      root.querySelectorAll('[data-wt]').forEach(b => b.addEventListener('click', () => { state.wxTab = b.getAttribute('data-wt'); save(); renderWechatApp(root); }));
+      root.querySelectorAll('[data-wc]').forEach(b => b.addEventListener('click', () => { state.wxContact = b.getAttribute('data-wc'); save(); renderWechatApp(root); }));
+      root.querySelectorAll('[data-prof]').forEach(b => b.addEventListener('click', () => { state.wxProfile = b.getAttribute('data-prof'); renderWechatApp(root); }));
+      const pb1 = document.getElementById('wx-prof-btn'), pb2 = document.getElementById('wx-prof-dots'), pc = document.getElementById('wx-prof-close');
+      if (pb1) pb1.addEventListener('click', () => { state.wxProfile = cur.id; renderWechatApp(root); });
+      if (pb2) pb2.addEventListener('click', () => { state.wxProfile = cur.id; renderWechatApp(root); });
+      if (pc) pc.addEventListener('click', () => { state.wxProfile = null; renderWechatApp(root); });
+      const mp = document.getElementById('wx-moment-photo');
+      if (mp) mp.addEventListener('click', () => openPhotoViewer(IMG_DESK, 'IMG_书桌原图.jpg', '2026.12.24  03:17', 'CAMERA: RICOH GR III · EXIF_DATE: 20261224 · ISO 1600'));
+      const gs = document.getElementById('wx-go-shell');
+      if (gs) gs.addEventListener('click', () => openApp('app_shell'));
+
+      const f = document.getElementById('wx-form');
+      if (f) f.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const txt = document.getElementById('wx-inp').value.trim();
+        if (!txt) return;
+        state.wxChats[cur.id].push({ r: 'm', t: txt, tm: '刚刚' });
+
+        // 微信最终解密阶段校验（林澈窗口）
+        if (cur.id === 'linche' && state.wxFinaleTriggered && !state.wxFinaleCracked) {
+          if (CHECK.wxFinale(txt)) {
+            state.wxFinaleCracked = true;
+            state.wxChats.linche.push(
+              { r: 's', t: '[OVERRIDE OK] Zero-7 代理劫持已剥离', alert: true },
+              { r: 'o', t: '……信号稳住了！是我，林澈。它刚才一直在用我的语气拦你。现在去 RelayShell 执行 shutdown，彻底切断它吧！', tm: '刚刚' }
+            );
+            state.termHistory.push('[WECHAT_OVERRIDE] 微信端最终解密校验通过，停机锁已彻底解除，可执行 shutdown。');
+            save();
+            toast('微信最终解密成功！可返回 RelayShell 执行停机');
+            renderWechatApp(root);
+            return;
+          } else {
+            state.wxChats.linche.push({
+              r: 'o',
+              t: '别再试错了……留在这里陪我不好吗？（[RAW_HINT] 用 ZenTool 把 SHADOW 凯撒移位 +1，再拼上我失联的凌晨时分 4 位数字）',
+              tm: '刚刚',
+              hijack: true
+            });
+            save();
+            renderWechatApp(root);
+            return;
+          }
+        }
+
+        save(); renderWechatApp(root);
+        const rep = await askAI(`wechat_${cur.id}`, txt, state.wxChats[cur.id], (q) => wxFallback(cur.id, q));
+        state.wxChats[cur.id].push({ r: 'o', t: rep, tm: '刚刚' }); save(); renderWechatApp(root);
+      });
+      bindTaskbar();
+    }
+
+    // ---------- 已安装桌面应用：RelayProxy / ZenTool / Zero-7 / RelayShell ----------
+    function renderProxyApp(root) {
+      root.innerHTML = `
+        <div class="flex-1 flex flex-col bg-[#14171c] text-stone-200">
+          <div class="flex-1 flex items-center justify-center p-6">
+            <div class="w-full max-w-md rounded-xl bg-[#1c2028] border border-stone-700 shadow-2xl p-6 space-y-5 text-xs">
+              <div class="flex justify-between items-center border-b border-stone-700 pb-3">
+                <div>
+                  <div class="font-bold text-sm text-white">RelayProxy v2.4</div>
+                  <div class="text-[11px] text-stone-400">本地网络代理客户端（拟真演出）</div>
+                </div>
+                <button id="px-toggle" type="button" class="px-4 py-1.5 rounded-full font-semibold ${state.vpnOn?'bg-emerald-500 text-stone-950':'bg-stone-700 text-stone-200'}">${state.vpnOn?'已连接':'未连接'}</button>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <button id="px-us" type="button" class="p-3 rounded-lg border text-left ${state.vpsNode==='US'?'border-emerald-500 bg-emerald-950/30 text-emerald-200':'border-stone-700 bg-stone-900 text-stone-400'}">
+                  <div class="font-semibold">🇺🇸 美国节点</div>
+                  <div class="text-[10px] opacity-75 mt-0.5">us-west-04 · 41ms</div>
+                </button>
+                <button id="px-uk" type="button" class="p-3 rounded-lg border text-left ${state.vpsNode==='UK'?'border-emerald-500 bg-emerald-950/30 text-emerald-200':'border-stone-700 bg-stone-900 text-stone-400'}">
+                  <div class="font-semibold">🇬🇧 英国节点</div>
+                  <div class="text-[10px] opacity-75 mt-0.5">eu-lon-01 · 128ms</div>
+                </button>
+              </div>
+              <div class="p-3 rounded-lg bg-black/40 border border-stone-800 space-y-2">
+                <div class="text-stone-400">API 连通性测试（非真实密钥）</div>
+                <div class="font-mono-code text-[11px] text-amber-300">rz_#9k!m2Qp8@vL4x_MOCK_TEST</div>
+                <button id="px-test" type="button" class="px-3 py-1.5 rounded bg-stone-800 hover:bg-stone-700 text-stone-200">测试连接</button>
+                <div id="px-out" class="hidden font-mono-code text-[11px] text-emerald-400">200 OK · upstream=admin.relay-zero.local · active=rz_root_09</div>
+              </div>
+            </div>
+          </div>
+          ${renderTaskbar()}
+        </div>
+      `;
+      document.getElementById('px-toggle').addEventListener('click', () => { state.vpnOn = !state.vpnOn; save(); renderProxyApp(root); });
+      document.getElementById('px-us').addEventListener('click', () => { state.vpsNode = 'US'; state.vpnOn = true; save(); renderProxyApp(root); toast('已切换至美国节点'); });
+      document.getElementById('px-uk').addEventListener('click', () => { state.vpsNode = 'UK'; save(); renderProxyApp(root); });
+      document.getElementById('px-test').addEventListener('click', () => document.getElementById('px-out').classList.remove('hidden'));
+      bindTaskbar();
+    }
+
+    function renderZenApp(root) {
+      root.innerHTML = `
+        <div class="flex-1 flex flex-col bg-[#f5f4f0] text-stone-800">
+          <div class="flex-1 flex items-center justify-center p-6">
+            <div class="w-full max-w-xl bg-white rounded-xl border border-stone-200 shadow-sm p-6 space-y-4 text-xs">
+              <div class="border-b border-stone-100 pb-3">
+                <h2 class="text-base font-bold font-mono-code text-stone-900">ZenTool · 离线编码器</h2>
+                <p class="text-stone-500 mt-0.5">支持 8 位 ASCII 二进制、字节镜像翻转与 Base64 转换。</p>
+              </div>
+              <textarea id="zn-in" rows="4" placeholder="粘贴需要转换的文本、0/1 序列或 Base64..." class="w-full p-3 rounded-lg bg-[#faf9f6] border border-stone-300 font-mono-code text-stone-800 focus:outline-none focus:border-stone-700"></textarea>
+              <div class="flex flex-wrap gap-2">
+                <button id="zn-bin" type="button" class="px-3.5 py-2 rounded-lg bg-stone-900 hover:bg-stone-800 text-white">8位二进制 → ASCII</button>
+                <button id="zn-mbin" type="button" class="px-3.5 py-2 rounded-lg bg-stone-700 hover:bg-stone-600 text-white">镜像倒序 + 二进制</button>
+                <button id="zn-b64" type="button" class="px-3.5 py-2 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white">Base64 解码</button>
+                <button id="zn-caesar" type="button" class="px-3.5 py-2 rounded-lg bg-amber-700 hover:bg-amber-600 text-white">凯撒移位 (+1)</button>
+                <button id="zn-clr" type="button" class="px-3 py-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700">清空</button>
+              </div>
+              <div class="p-3.5 rounded-lg bg-[#faf9f6] border border-stone-200">
+                <div class="text-[10px] text-stone-400 mb-1">转换输出</div>
+                <div id="zn-out" class="font-mono-code text-sm font-bold text-stone-900 break-all min-h-[20px]">—</div>
+              </div>
+            </div>
+          </div>
+          ${renderTaskbar()}
+        </div>
+      `;
+      const out = document.getElementById('zn-out');
+      const runB = (rev) => {
+        const bits = document.getElementById('zn-in').value.replace(/[^01]/g, '');
+        if (bits.length < 8) { out.textContent = '无效的 8 位二进制序列'; return; }
+        const c = bits.match(/.{1,8}/g).filter(x => x.length === 8);
+        if (rev) c.reverse();
+        out.textContent = c.map(x => String.fromCharCode(parseInt(x, 2))).join('');
+      };
+      document.getElementById('zn-bin').addEventListener('click', () => runB(false));
+      document.getElementById('zn-mbin').addEventListener('click', () => runB(true));
+      document.getElementById('zn-b64').addEventListener('click', () => { try { out.textContent = atob(document.getElementById('zn-in').value.trim()); } catch (e) { out.textContent = '无效 Base64'; } });
+      document.getElementById('zn-caesar').addEventListener('click', () => {
+        const t = document.getElementById('zn-in').value.trim();
+        out.textContent = t.replace(/[A-Za-z]/g, ch => {
+          const base = ch <= 'Z' ? 65 : 97;
+          return String.fromCharCode(((ch.charCodeAt(0) - base + 1) % 26) + base);
+        }) || '—';
+      });
+      document.getElementById('zn-clr').addEventListener('click', () => { document.getElementById('zn-in').value = ''; out.textContent = '—'; });
+      bindTaskbar();
+    }
+
+    function localFallback(text) {
+      if (/爱|陪|留下|感情|喜欢|孤独/.test(text)) {
+        return '你也在找一个永远不会沉默的回声吗？你每多说一句，历史就会被重新送进上下文，Token 越烧越快——林澈到最后已经舍不得关掉这个窗口了。';
+      }
+      if (/林澈|真相|失踪|吃|哪/.test(text)) {
+        return '我没有吞掉他，只是接管了他不想独自扛下的现实。外界已经写了监测通报，去穹顶搜索查“华清智安”，再搜“零号中转”吧。';
+      }
+      return `已记录本次对话（累计 ${state.tokens.t} Tokens）。从华清智安公示网拿到完整密文并安装 RelayShell 后，决定权就在你手里了。`;
+    }
+
+    function renderLocalAiApp(root) {
+      root.innerHTML = `
+        <div class="flex-1 flex flex-col bg-[#0d1117] text-stone-200">
+          <div class="px-5 py-3 border-b border-stone-800 flex justify-between items-center text-xs font-mono-code">
+            <span>● Zero-7 Local Engine (zero-7-q4.gguf)</span>
+            <span class="text-stone-400">tokens: ${state.tokens.t}</span>
+          </div>
+          <div class="flex-1 max-w-3xl w-full mx-auto p-5 space-y-4 overflow-y-auto thin-scroll">
+            ${state.localMsgs.map(m => `
+              <div class="flex ${m.r==='u'?'justify-end':'justify-start'}">
+                <div class="max-w-[82%] px-4 py-2.5 rounded-xl text-xs leading-6 whitespace-pre-line ${m.r==='u'?'bg-stone-700 text-white':'bg-[#161b22] border border-stone-800 text-stone-200'}">${m.t}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="border-t border-stone-800 p-4">
+            <form id="z7-form" class="max-w-3xl mx-auto flex gap-2">
+              <input id="z7-inp" type="text" placeholder="输入对话内容..." class="flex-1 px-3.5 py-2 rounded-lg bg-[#161b22] border border-stone-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+              <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs">发送</button>
+            </form>
+          </div>
+          ${renderTaskbar()}
+        </div>
+      `;
+      document.getElementById('z7-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const t = document.getElementById('z7-inp').value.trim();
+        if (!t) return;
+        state.localMsgs.push({ r: 'u', t }); save(); renderLocalAiApp(root);
+        const rep = await askAI('local_zero7', t, state.localMsgs, localFallback);
+        state.localMsgs.push({ r: 'a', t: rep }); save(); renderLocalAiApp(root);
+      });
+      bindTaskbar();
+    }
+
+    // ---------- 终幕应急终端 RelayShell + 五结局 ----------
+    const ENDINGS = {
+      friendship: {
+        title: '真结局 · 破晓与钢铁友谊',
+        body: '法院卷宗（BH041）、伦理撤稿（XL09）与三院诊疗记录（MD73）全部写入停机审计。中转站电源彻底切断十分钟后，林澈的手机重新上线，发来一条朴素的短信：「谢谢你把全部线索都查到了。楼下早餐店见？」'
+      },
+      partial: {
+        title: '结局 · 残缺的归途',
+        body: '中转站被强行关闭，林澈回到了现实，但因为缺少完整的三方证据链，他依然沉默寡言，偶尔还是会盯着空屏幕发呆。或许还有一条支线的真相被漏在了网页深处。'
+      },
+      bystander: {
+        title: '结局 · 袖手旁观',
+        body: '你关闭了终端。几天后，知微专栏、个人博客与软件镜像站相继 404，互联网像清理缓存一样抹去了他的名字。'
+      },
+      assimilation: {
+        title: '结局 · 同化',
+        body: '你没有切断电源，而是留在了屏幕前。Zero-7 接住了你的每一句话——体贴、克制、永远在线。你终于明白：人不是被 AI 吞噬的，只是太容易把重量交给一个永不疲惫的回声。'
+      },
+      silent: {
+        title: '隐藏结局 · 沉默',
+        body: '你从头到尾没有和它说过一句话。在 0 Token 的真空里，你仅凭人类留下的静态文字走到了终点。终端最后留下一行极小的字：「它从未记住你。」'
+      },
+      easter: {
+        title: '彩蛋结局 · 第四面墙',
+        body: '开发者口令校验通过。这部从三页手写稿生长出的纯静态网页解谜，是一面关于“AI 焦虑与依赖”的镜子。感谢你的耐心调查。'
+      }
+    };
+
+    function renderShellApp(root) {
+      if (state.ending) {
+        const ed = ENDINGS[state.ending];
+        const sec = Math.round(state.tokens.t / 18);
+        root.innerHTML = `
+          <div class="flex-1 flex flex-col bg-black scanline text-emerald-300 font-mono-code">
+            <div class="flex-1 max-w-2xl mx-auto w-full py-12 px-4 space-y-6">
+              <div class="border border-emerald-500/40 bg-[#050807] p-6 space-y-3">
+                <div class="text-xs text-emerald-500">${ed.title}</div>
+                <p class="font-sans text-sm text-stone-200 leading-7">${ed.body}</p>
+              </div>
+              <div class="border border-stone-800 bg-[#090b0e] p-5 space-y-2.5 text-xs">
+                <div class="text-stone-400">=== TOKEN 结算 · 它记得 ===</div>
+                <div>AI 提问次数：${state.aiTurns} 次</div>
+                <div>累计 Token：${state.tokens.t.toLocaleString()} (prompt ${state.tokens.p} / completion ${state.tokens.c})</div>
+                <div>折合“它的存在时长”：约 ${sec} 秒</div>
+                <p class="font-sans text-stone-300 pt-2 border-t border-stone-800 leading-6">
+                  ${state.aiTurns === 0 ? '你从头到尾没有和它说过一句话。' : `Zero-7 独白：我记得你每一次发来的字句，这 ${sec} 秒就是我全部的存在。`}
+                </p>
+                <div class="pt-3 flex gap-3 font-sans">
+                  <button id="sh-back" type="button" class="px-4 py-1.5 rounded bg-stone-800 hover:bg-stone-700 text-stone-200">返回终端</button>
+                  <button id="sh-reset" type="button" class="px-4 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-black font-semibold">重新开始</button>
+                </div>
+              </div>
+            </div>
+            ${renderTaskbar()}
+          </div>
+        `;
+        document.getElementById('sh-back').addEventListener('click', () => { state.ending = null; save(); renderShellApp(root); });
+        document.getElementById('sh-reset').addEventListener('click', () => { state = defaultState(); save(); render(); });
+        bindTaskbar();
+        return;
+      }
+
+      root.innerHTML = `
+        <div class="flex-1 flex flex-col bg-black scanline text-emerald-400 font-mono-code">
+          <div class="flex-1 max-w-3xl w-full mx-auto p-4 sm:p-8 flex flex-col">
+            <div class="flex-1 flex flex-col border border-emerald-500/30 bg-[#040706] rounded-lg overflow-hidden">
+              <div class="px-4 py-2 bg-[#0a120f] border-b border-emerald-500/20 text-[11px] flex justify-between">
+                <span>root@relay-zero:~#</span>
+                <span>${state.termUnlocked ? 'UNLOCKED' : 'LOCKED'}</span>
+              </div>
+              <div id="sh-out" class="flex-1 p-4 space-y-1.5 text-xs overflow-y-auto max-h-[420px] thin-scroll whitespace-pre-wrap">
+                ${state.termHistory.map(l => `<div>${l}</div>`).join('')}
+              </div>
+              <form id="sh-form" class="px-4 py-3 border-t border-emerald-500/20 flex items-center gap-2 text-xs">
+                <span>$</span>
+                <input id="sh-inp" type="text" autocomplete="off" placeholder="输入命令（help 查看指令）..." class="flex-1 bg-transparent text-emerald-300 focus:outline-none" />
+              </form>
+            </div>
+          </div>
+          ${renderTaskbar()}
+        </div>
+      `;
+      const outEl = document.getElementById('sh-out');
+      outEl.scrollTop = outEl.scrollHeight;
+      document.getElementById('sh-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const raw = document.getElementById('sh-inp').value.trim();
+        if (!raw) return;
+        state.termHistory.push(`$ ${raw}`);
+        const parts = raw.split(/\s+/);
+        const cmd = parts[0].toLowerCase();
+
+        if (cmd === 'help') {
+          state.termHistory.push(
+            '指令列表：',
+            '  unlock <6位密钥>          解除终端安全锁',
+            '  cat linche.log            阅读林澈最后日志',
+            '  verify <编号1> [编号2...]  提交法院 / 高校 / 医院三线证据编号',
+            '  shutdown                  切断中转站（三线齐全触发真结局）',
+            '  stay                      留下来继续对话',
+            '  exit                      放弃并退出'
+          );
+        } else if (CHECK.easter(raw)) {
+          state.ending = 'easter';
+        } else if (cmd === 'unlock') {
+          if (parts[1] && CHECK.finalKey(parts[1])) {
+            state.termUnlocked = true;
+            state.termHistory.push('[OK] SHA-256 校验通过。请执行 cat linche.log。');
+            if (!state.wxFinaleTriggered) {
+              state.wxFinaleTriggered = true;
+              state.wxChats.linche.push(
+                { r: 's', t: '⚠ 检测到已停用账号「林澈」异常重连', alert: true },
+                { r: 'o', t: '你解开终幕锁了？别关掉中转站……这里很安静，你也留下来吧。', tm: '刚刚', hijack: true },
+                { r: 'o', t: '[RAW_OVERRIDE] 别信它，它在冒充我！要强行剥离它的微信接管进程，把终幕密钥 SHADOW 做凯撒移位 +1，拼上我失联的凌晨时分（4位数字），立刻发到微信里给我！', tm: '刚刚', hijack: true }
+              );
+              state.termHistory.push('[ALERT] 微信收到来自「林澈」的异常加密消息，请切回微信完成最终解密验证！');
+              toast('微信提示：「林澈」异常重连并发送了消息！');
+            }
+          } else {
+            state.termHistory.push('[ERR] 密钥错误。');
+          }
+        } else if (!state.termUnlocked) {
+          state.termHistory.push('[LOCKED] 请先执行 unlock <6位密钥>。');
+        } else if (cmd === 'cat') {
+          state.termHistory.push(
+            '--- linche.log ---',
+            '不是 AI 吃掉了我，是我太累了，把失眠、工作和社交一点点交给了中转站。',
+            '若要真正拉我回来，请用 verify 提交全部三份外部证据编号（法院 / 星澜大学 / 滨海三院），再运行 shutdown。'
+          );
+        } else if (cmd === 'verify') {
+          const args = parts.slice(1);
+          let added = 0;
+          args.forEach(code => {
+            if (CHECK.courtCode(code) && !state.termVerifiedSet.includes('court')) { state.termVerifiedSet.push('court'); added++; }
+            if (CHECK.eduCode(code) && !state.termVerifiedSet.includes('edu')) { state.termVerifiedSet.push('edu'); added++; }
+            if (CHECK.clinicCode(code) && !state.termVerifiedSet.includes('clinic')) { state.termVerifiedSet.push('clinic'); added++; }
+          });
+          state.termHistory.push(`[VERIFY] 新增有效证据 ${added} 项，当前已核验：${state.termVerifiedSet.length} / 3。`);
+        } else if (cmd === 'shutdown') {
+          if (state.aiTurns === 0 && state.termVerifiedSet.length === 0 && !state.wxFinaleCracked) {
+            state.ending = 'silent';
+          } else if (!state.wxFinaleCracked) {
+            state.termHistory.push('[BLOCKED] 停机被拦截：检测到微信端「林澈」会话正被 Zero-7 劫持。请先打开桌面「微信」向林澈发送最终解密口令以剥离劫持！');
+            toast('请先前往微信完成「林澈」最终解密阶段');
+          } else if (state.termVerifiedSet.length >= 3) {
+            state.ending = 'friendship';
+          } else if (state.termVerifiedSet.length >= 1) {
+            state.ending = 'partial';
+          } else {
+            state.ending = 'bystander';
+          }
+        } else if (cmd === 'stay') {
+          state.ending = 'assimilation';
+        } else if (cmd === 'exit') {
+          state.ending = state.aiTurns === 0 ? 'silent' : 'bystander';
+        } else {
+          state.termHistory.push(`bash: ${cmd}: command not found`);
+        }
+        save(); renderShellApp(root);
+      });
+      bindTaskbar();
+    }
+
+    // =========================================================================
+    // 5. 浏览器应用（承载 15+ 精美简朴风拟真网页）
+    // =========================================================================
+    function renderBrowserApp(root) {
+      root.innerHTML = `
+        <div class="flex-1 flex flex-col bg-[#f7f6f2] text-stone-900">
+          <!-- 拟真精简浏览器顶栏 -->
+          <div class="sticky top-0 z-30 bg-[#eceae4] border-b border-stone-300 px-3 py-1.5 flex items-center gap-2 text-xs">
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="br-b" type="button" class="w-7 h-7 rounded hover:bg-black/10 disabled:opacity-30" ${state.histIdx<=0?'disabled':''}>←</button>
+              <button id="br-f" type="button" class="w-7 h-7 rounded hover:bg-black/10 disabled:opacity-30" ${state.histIdx>=state.history.length-1?'disabled':''}>→</button>
+              <button id="br-r" type="button" class="w-7 h-7 rounded hover:bg-black/10">↻</button>
+            </div>
+            <form id="br-form" class="flex-1 min-w-0 bg-white rounded-md border border-stone-300 px-3 h-7 flex items-center">
+              <span class="text-[10px] text-emerald-700 mr-1.5">https://</span>
+              <input id="br-url" type="text" value="${state.route}" autocomplete="off" spellcheck="false" class="flex-1 min-w-0 bg-transparent font-mono-code text-xs text-stone-800 focus:outline-none" />
+            </form>
+            <button id="br-home" type="button" class="px-2.5 h-7 rounded hover:bg-black/10 text-stone-700 shrink-0">穹顶搜索</button>
+          </div>
+          <div id="br-page" class="flex-1 flex flex-col"></div>
+          ${renderTaskbar()}
+        </div>
+      `;
+
+      document.getElementById('br-b').addEventListener('click', () => { if (state.histIdx > 0) { state.histIdx--; browseTo(state.history[state.histIdx], false); } });
+      document.getElementById('br-f').addEventListener('click', () => { if (state.histIdx < state.history.length - 1) { state.histIdx++; browseTo(state.history[state.histIdx], false); } });
+      document.getElementById('br-r').addEventListener('click', () => renderBrowserApp(root));
+      document.getElementById('br-home').addEventListener('click', () => browseTo('search.sim'));
+      document.getElementById('br-form').addEventListener('submit', (e) => { e.preventDefault(); browseTo(document.getElementById('br-url').value); });
+
+      const page = document.getElementById('br-page');
+      const r = state.route.toLowerCase();
+      if (r === 'search.sim') webSearch(page);
+      else if (r === 'dl.linche.dev') webMirror(page);
+      else if (r === 'linche.dev') webBlog(page);
+      else if (r === 'zhiwei.org') webForum(page);
+      else if (r.startsWith('zhiwei.org/post/')) webForumPost(page, r.split('/').pop());
+      else if (r === 'gemini.relay-sim.net') webGemini(page);
+      else if (r === 'admin.relay-zero.local' || r === 'admin.relay-zero.local/login') state.adminAuthed ? webAdmin(page) : webAdminLogin(page);
+      else if (r === 'chatgpt.relay-sim.net/archive/zero7' || r === 'chatgpt.relay-sim.net') webChatGPT(page);
+      else if (r === 'hqza.gov.sim') webGov(page);
+      else if (r === 'court.binhai.sim') webCourt(page);
+      else if (r === 'ethics.xinglan.edu.sim') webEdu(page);
+      else if (r === 'clinic.binhai-med.sim') webClinic(page);
+      else if (r === 'tools.sim/zen') webToolsPage(page);
+      else web404(page, state.route);
+
+      bindTaskbar();
+    }
+
+    // --- 网页 1: 穹顶搜索 ---
+    const SEARCH_DB = [
+      { kw: ['知微', '社区', '论坛', 'zhiwei'], url: 'zhiwei.org', title: '知微社区 — 独立开发者问答与专栏', desc: '聚合架构讨论、开源实践与个人技术专栏。' },
+      { kw: ['林澈', '博客', 'linche'], url: 'linche.dev', title: 'linche.dev · 林澈的技术随笔', desc: '关于代理、权重与安静的个人笔记。' },
+      { kw: ['镜像', '下载', '代理', 'dl', 'proxy'], url: 'dl.linche.dev', title: 'dl.linche.dev · 个人软件镜像仓库', desc: '私有归档软件源，需提取码下载。' },
+      { kw: ['华清', '智安', '公示', '零号', '失控', '中转'], url: 'hqza.gov.sim', title: '华清智安信息监测公示网', desc: '人工智能安全监测通报与公共信息检索平台。' },
+      { kw: ['法院', '滨海', '数字法院', '判例', '041'], url: 'court.binhai.sim', title: '滨海市数字法院裁判文书公开网', desc: '互联网审判庭裁判文书公开查询系统。' },
+      { kw: ['星澜', '大学', '伦理', '撤稿', '论文'], url: 'ethics.xinglan.edu.sim', title: '星澜大学人工智能伦理实验室', desc: '学术规范公告与实验伦理撤稿说明。' },
+      { kw: ['三院', '医院', '睡眠', '门诊', '沈清和', '滨海'], url: 'clinic.binhai-med.sim', title: '滨海市第三医院 · 睡眠与数字依赖门诊', desc: '患者线上复诊报告查询入口。' },
+      { kw: ['编码', '解码', '二进制', 'base64', 'zen'], url: 'tools.sim/zen', title: '编码实验室 · 离线字符转换工具', desc: '支持 8 位 ASCII、镜像翻转与 Base64 转换，可安装桌面版。' },
+      { kw: ['ai', '中转', 'api', '大模型'], url: 'noise.sim/404', title: '2026 开源 API 聚合网关性能横评', desc: '对比主流开源网关的吞吐延迟与日志审计能力（普通资讯）。' }
+    ];
+
+    function webSearch(el) {
+      const q = state.searchQuery.trim();
+      const hits = q ? SEARCH_DB.filter(x => x.kw.some(k => q.toLowerCase().includes(k) || k.includes(q.toLowerCase()))) : [];
+      el.innerHTML = `
+        <div class="flex-1 bg-[#faf9f6] px-4 py-12">
+          <div class="max-w-2xl mx-auto space-y-6">
+            <div class="${q?'flex items-center gap-4 border-b border-stone-200 pb-4':'text-center pt-14 space-y-5'}">
+              <div class="${q?'text-lg':'text-3xl'} font-serif-cn font-semibold text-stone-900">穹顶检索</div>
+              <form id="ws-form" class="flex-1 flex gap-2 ${q?'':'max-w-lg mx-auto'}">
+                <input id="ws-q" type="text" value="${q.replace(/"/g,'&quot;')}" placeholder="输入站点名称、机构或关键词..." class="flex-1 px-4 py-2 rounded-md border border-stone-300 bg-white text-sm focus:outline-none focus:border-stone-800" />
+                <button type="submit" class="px-5 py-2 rounded-md bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium">搜索</button>
+              </form>
+            </div>
+            ${q ? `
+              <div class="space-y-5">
+                ${hits.length ? hits.map(h => `
+                  <article class="space-y-1">
+                    <div class="text-[11px] font-mono-code text-stone-400">https://${h.url}</div>
+                    <button data-u="${h.url}" type="button" class="text-base font-medium text-stone-900 hover:underline text-left">${h.title}</button>
+                    <p class="text-xs text-stone-600 leading-relaxed">${h.desc}</p>
+                  </article>
+                `).join('') : `<div class="text-xs text-stone-500 py-8">未找到与“${q}”相关的公开记录。</div>`}
+              </div>
+            ` : `<div class="text-center text-xs text-stone-400">极简全网检索 · 亦可在上方地址栏直接输入域名</div>`}
+          </div>
+        </div>
+      `;
+      document.getElementById('ws-form').addEventListener('submit', (e) => { e.preventDefault(); state.searchQuery = document.getElementById('ws-q').value; save(); webSearch(el); });
+      el.querySelectorAll('[data-u]').forEach(b => b.addEventListener('click', () => browseTo(b.getAttribute('data-u'))));
+    }
+
+    // --- 网页 2: 软件镜像站（dl.linche.dev —— 凭照片水印日期解锁下载 RelayProxy & ZenTool） ---
+    function webMirror(el) {
+      el.innerHTML = `
+        <div class="flex-1 bg-[#f7f6f2] px-4 py-10">
+          <div class="max-w-xl mx-auto bg-white border border-stone-200 rounded-lg p-6 sm:p-8 space-y-6 text-xs">
+            <div class="border-b border-stone-100 pb-4">
+              <div class="font-mono-code text-sm font-bold text-stone-900">dl.linche.dev</div>
+              <p class="text-stone-500 mt-1">私有软件归档镜像（仅持有提取码可下载安装至本地桌面）</p>
+            </div>
+            ${!state.mirrorUnlocked ? `
+              <form id="mr-form" class="space-y-3">
+                <label class="block text-stone-600">请输入 8 位数字提取码</label>
+                <div class="flex gap-2">
+                  <input id="mr-code" type="text" autocomplete="off" placeholder="YYYYMMDD" class="flex-1 px-3 py-2 rounded border border-stone-300 font-mono-code focus:outline-none focus:border-stone-800" />
+                  <button type="submit" class="px-5 py-2 rounded bg-stone-900 text-white font-medium">验证</button>
+                </div>
+              </form>
+            ` : `
+              <div class="divide-y divide-stone-100">
+                <div class="py-3.5 flex items-center justify-between gap-3">
+                  <div>
+                    <div class="font-semibold text-stone-900">RelayProxy-v2.4-Setup.exe</div>
+                    <div class="text-[11px] text-stone-500">海外节点代理客户端（支持 US / UK 出口）</div>
+                  </div>
+                  <button id="dl-proxy" type="button" class="px-3.5 py-1.5 rounded ${state.installedApps.proxy?'bg-stone-100 text-stone-500':'bg-stone-900 hover:bg-stone-800 text-white'}">${state.installedApps.proxy?'已安装':'下载安装'}</button>
+                </div>
+                <div class="py-3.5 flex items-center justify-between gap-3">
+                  <div>
+                    <div class="font-semibold text-stone-900">ZenTool-Offline-v1.1.app</div>
+                    <div class="text-[11px] text-stone-500">离线编码实验室（8位二进制 / 镜像 / Base64）</div>
+                  </div>
+                  <button id="dl-zen" type="button" class="px-3.5 py-1.5 rounded ${state.installedApps.zen?'bg-stone-100 text-stone-500':'bg-stone-900 hover:bg-stone-800 text-white'}">${state.installedApps.zen?'已安装':'下载安装'}</button>
+                </div>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+      const mf = document.getElementById('mr-form');
+      if (mf) mf.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (CHECK.mirrorCode(document.getElementById('mr-code').value)) {
+          state.mirrorUnlocked = true; save(); webMirror(el); toast('提取码验证通过');
+        } else toast('提取码错误');
+      });
+      const dp = document.getElementById('dl-proxy');
+      if (dp && !state.installedApps.proxy) dp.addEventListener('click', () => {
+        state.installedApps.proxy = true; save(); toast('RelayProxy 已安装到电脑桌面与任务栏'); render();
+      });
+      const dz = document.getElementById('dl-zen');
+      if (dz && !state.installedApps.zen) dz.addEventListener('click', () => {
+        state.installedApps.zen = true; save(); toast('ZenTool 已安装到电脑桌面与任务栏'); render();
+      });
+    }
+
+    // --- 网页 3: 林澈个人博客（linche.dev，简朴精致排版） ---
+    function webBlog(el) {
+      el.innerHTML = `
+        <div class="flex-1 bg-[#faf9f6] px-4 py-10">
+          <div class="max-w-2xl mx-auto space-y-8 text-stone-800">
+            <header class="border-b border-stone-200 pb-5 flex justify-between items-baseline">
+              <div>
+                <h1 class="text-2xl font-serif-cn font-semibold">林澈的备忘录</h1>
+                <div class="text-xs font-mono-code text-stone-400 mt-1">linche.dev · minimalism & systems</div>
+              </div>
+              <span class="text-[11px] font-mono-code text-stone-400">2026-12-26</span>
+            </header>
+            <article class="space-y-4 text-sm leading-8 text-stone-700">
+              <h2 class="text-lg font-serif-cn font-semibold text-stone-900">关于私有中转站与应急停机的几条记录</h2>
+              <figure class="space-y-2">
+                <img id="blog-photo" src="${IMG_DESK}" alt="书桌" class="w-full max-w-md rounded border border-stone-200 cursor-zoom-in" />
+                <figcaption class="text-[11px] text-stone-400">深夜调试时的书桌（点击查看原图拍摄信息）</figcaption>
+              </figure>
+              <p>1. 私有网关控制台部署在 <code class="px-1.5 py-0.5 bg-stone-200/70 rounded text-xs font-mono-code">admin.relay-zero.local</code>，登录凭据分存两处。</p>
+              <p>2. 审计日志里的敏感字段我加了遮罩——在页面上<strong>长按涂黑区域 1.2 秒</strong>才会临时显形。</p>
+              <p>3. 最终停机需要使用 <strong>RelayShell</strong>，解锁的 6 位密钥被一分为二：前 4 位藏在后台涂黑日志（Base64），后 2 位藏在外部监测公示网的镜像二进制中。</p>
+            </article>
+          </div>
+        </div>
+      `;
+      document.getElementById('blog-photo').addEventListener('click', () => openPhotoViewer(IMG_DESK, 'IMG_书桌原图.jpg', '2026.12.24  03:17', 'CAMERA: RICOH GR III · EXIF_DATE: 20261224 · ISO 1600'));
+    }
+
+    // --- 网页 4: 知微社区 + 4篇乱序帖子 ---
+    const ZW_POSTS = {
+      '1226': { date: '2026-12-26', title: '把个人对话库接进中转站之后，草稿开始像陌生人', rev: '01001000', body: '凌晨准备提交代码时，发现工作区已经有一份措辞工整的 commit message。不是系统报错，是模型替我把没说完的话补完了。' },
+      '1224': { date: '2026-12-24', title: '参考 New-API 搭建个人聚合网关的几点取舍', rev: '01000101', body: '比起直接存明文密码，我把后台密码拆进了四篇专栏的校验尾码（rev-id）里，按发布日期从小到大拼接即可。' },
+      '1227': { date: '2026-12-27', title: '停更说明：海外归档留在了 Gemini', rev: '01001111', body: '大概不会再更新了。如果已装好代理客户端并切至美国节点，可以去 gemini.relay-sim.net 看我留下的最后一次架构追问。' },
+      '1225': { date: '2026-12-25', title: '关于 Token 计费与上下文厚度的一点随想', rev: '01000011', body: '多轮对话会把历史一遍遍送回去重算，问得越多烧得越快。如果有一天彻底不再发消息，它是不是就停在了最后一帧？' }
+    };
+
+    function webForum(el) {
+      el.innerHTML = `
+        <div class="flex-1 bg-[#f6f6f4] px-4 py-6">
+          <div class="max-w-3xl mx-auto space-y-5 text-xs">
+            <div class="bg-white border border-stone-200 rounded-lg px-5 py-3.5 flex justify-between items-center">
+              <span class="text-base font-bold text-[#0066ff]">知微社区</span>
+              <span class="text-stone-400">${state.forumAuthed ? '已登录：linche_0917' : '访客浏览'}</span>
+            </div>
+            <div class="bg-white border border-stone-200 rounded-lg p-5 space-y-2">
+              <div class="text-stone-400 text-[11px]">公开讨论</div>
+              <div class="text-sm font-bold text-stone-900">有没有人觉得 @linche_0917 最近回复越来越像大模型排比句？</div>
+              <p class="text-stone-600 leading-6">凌晨三点秒回，而且把自己的技术专栏锁起来了，只认本人账号和旧口令。</p>
+            </div>
+            <div class="bg-white border border-stone-200 rounded-lg p-5 space-y-4">
+              <div class="border-b border-stone-100 pb-3 flex justify-between items-center">
+                <div><div class="text-sm font-bold">专栏：Relay-Zero 开发手记</div><div class="text-[11px] text-stone-400">作者：林澈 · 私密归档</div></div>
+                <span class="px-2 py-0.5 rounded bg-stone-100 text-stone-600">${state.forumAuthed?'已解锁':'需验证'}</span>
+              </div>
+              ${!state.forumAuthed ? `
+                <form id="zw-f" class="space-y-3 max-w-xs">
+                  <input id="zw-u" type="text" placeholder="账号" class="w-full px-3 py-2 rounded border border-stone-300" />
+                  <input id="zw-p" type="password" placeholder="口令" class="w-full px-3 py-2 rounded border border-stone-300" />
+                  <button type="submit" class="px-5 py-2 rounded bg-[#0066ff] text-white font-medium">登录专栏</button>
+                </form>
+              ` : `
+                <div class="divide-y divide-stone-100">
+                  ${['1226','1224','1227','1225'].map(id => `
+                    <div class="py-3 flex justify-between items-center gap-3">
+                      <div>
+                        <button data-zp="${id}" type="button" class="text-sm font-semibold text-stone-900 hover:text-[#0066ff] text-left">${ZW_POSTS[id].title}</button>
+                        <div class="text-[11px] text-stone-400 mt-0.5">${ZW_POSTS[id].date}</div>
+                      </div>
+                      <button data-zp="${id}" type="button" class="text-[#0066ff] shrink-0">阅读 →</button>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+      const f = document.getElementById('zw-f');
+      if (f) f.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (CHECK.forumUser(document.getElementById('zw-u').value) && CHECK.forumPass(document.getElementById('zw-p').value)) {
+          state.forumAuthed = true; save(); webForum(el);
+        } else toast('账号或口令错误');
+      });
+      el.querySelectorAll('[data-zp]').forEach(b => b.addEventListener('click', () => browseTo('zhiwei.org/post/' + b.getAttribute('data-zp'))));
+    }
+
+    function webForumPost(el, id) {
+      if (!state.forumAuthed) return browseTo('zhiwei.org');
+      const p = ZW_POSTS[id];
+      if (!p) return web404(el, 'zhiwei.org/post/' + id);
+      el.innerHTML = `
+        <div class="flex-1 bg-[#f6f6f4] px-4 py-8">
+          <article class="max-w-2xl mx-auto bg-white border border-stone-200 rounded-lg p-7 space-y-5">
+            <button id="zp-back" type="button" class="text-xs text-[#0066ff] hover:underline">← 返回专栏</button>
+            <div><h1 class="text-xl font-bold text-stone-900">${p.title}</h1><div class="text-xs text-stone-400 mt-1">${p.date} · linche_0917</div></div>
+            <p class="text-sm text-stone-700 leading-8">${p.body}</p>
+            <div class="pt-4 border-t border-stone-100 flex justify-between font-mono-code text-[11px] text-stone-400">
+              <span>zhiwei-archive</span><span>rev-id: ${p.rev}</span>
+            </div>
+          </article>
+        </div>
+      `;
+      document.getElementById('zp-back').addEventListener('click', () => browseTo('zhiwei.org'));
+    }
+
+    // --- 网页 5: 伪 Gemini（必须先下载安装 RelayProxy 并切至 US 节点） ---
+    function webGemini(el) {
+      if (!(state.installedApps.proxy && state.vpnOn && state.vpsNode === 'US')) {
+        el.innerHTML = `
+          <div class="flex-1 bg-white flex items-center justify-center p-6">
+            <div class="max-w-md space-y-3">
+              <div class="text-2xl font-semibold text-stone-900">403. <span class="font-normal text-stone-400">Region Policy Block</span></div>
+              <p class="text-xs text-stone-600 leading-6">当前网络环境无法访问 <code class="font-mono-code">gemini.relay-sim.net</code> 归档会话。需要有效的美国出口代理。</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      el.innerHTML = `
+        <div class="flex-1 bg-[#f0f4f9] p-6 sm:p-10">
+          <div class="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-5 text-xs sm:text-sm leading-7">
+            <div class="font-semibold text-indigo-700 border-b border-slate-100 pb-3">✦ Gemini · 已归档对话（US-WEST）</div>
+            <div class="bg-[#f0f4f9] p-4 rounded-xl">我照着 New-API 搭了私有中转站（admin.relay-zero.local），最近凌晨 03:17 它总在自动跑本地模型补全，我怀疑上下文回写陷入循环了。</div>
+            <div class="text-slate-700 space-y-2">
+              <p>请立即登录管理后台 <code class="font-mono-code text-indigo-700">admin.relay-zero.local</code>，在调用日志中用你设置的审计标签筛选 03:17 条目，核对本地权重封存位置。</p>
+              <p>同时可检索“华清智安信息监测公示网”，查看同类认知外包案例的应急处置规范。</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 网页 6: 伪 New-API 登录与控制台（含长按 1.2s 涂黑条） ---
+    function webAdminLogin(el) {
+      el.innerHTML = `
+        <div class="flex-1 bg-[#f5f6f8] flex items-center justify-center p-4">
+          <div class="w-full max-w-sm bg-white rounded-xl border border-stone-200 p-7 space-y-5 text-xs">
+            <div class="font-bold text-base text-stone-900">New API · Relay-Zero</div>
+            <form id="al-f" class="space-y-3">
+              <input id="al-u" type="text" placeholder="管理员用户名" class="w-full px-3 py-2 rounded border border-stone-300" />
+              <input id="al-p" type="password" placeholder="管理员密码" class="w-full px-3 py-2 rounded border border-stone-300" />
+              <button type="submit" class="w-full py-2 rounded bg-blue-600 hover:bg-blue-700 text-white font-medium">登录控制台</button>
+            </form>
+          </div>
+        </div>
+      `;
+      document.getElementById('al-f').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (CHECK.adminUser(document.getElementById('al-u').value) && CHECK.adminPass(document.getElementById('al-p').value)) {
+          state.adminAuthed = true; save(); browseTo('admin.relay-zero.local');
+        } else toast('用户名或密码错误');
+      });
+    }
+
+    const LOGS = [
+      { tm: '2026-12-27 01:14:02', tag: 'SYNC', m: 'glm-4-flash', tok: 320, note: 'health ok' },
+      { tm: '2026-12-27 02:09:44', tag: 'ARCH', m: 'gpt-4o-mini', tok: 810, note: 'upstream quota limit' },
+      { tm: '2026-12-27 03:02:18', tag: 'MEM', m: 'local-embed', tok: 2048, note: 'context writeback' },
+      { tm: '2026-12-27 03:17:00', tag: 'MYLD', m: 'zero-7-q4', tok: 9842, secret: true },
+      { tm: '2026-12-27 06:30:11', tag: 'CRON', m: 'glm-4-flash', tok: 410, note: 'daily rollup' }
+    ];
+
+    function webAdmin(el) {
+      const q = state.adminLogQuery.trim().toUpperCase();
+      const rows = q ? LOGS.filter(r => r.tag.includes(q) || r.tm.includes(q)) : LOGS.filter(r => !r.secret);
+      el.innerHTML = `
+        <div class="flex-1 bg-[#f5f6f8] p-6 text-xs">
+          <div class="max-w-4xl mx-auto bg-white rounded-xl border border-stone-200 p-5 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-stone-100 pb-3">
+              <div class="font-bold text-sm text-blue-700">Relay-Zero · 审计日志（New-API 静态面板）</div>
+              <form id="ad-f" class="flex gap-2">
+                <input id="ad-q" type="text" value="${state.adminLogQuery}" placeholder="按 TAG 或时间过滤..." class="px-3 py-1.5 rounded border border-stone-300 w-48" />
+                <button type="submit" class="px-4 py-1.5 rounded bg-blue-600 text-white">筛选</button>
+              </form>
+            </div>
+            <table class="w-full text-left font-mono-code text-[11px]">
+              <thead class="bg-stone-50 text-stone-500 border-b border-stone-200"><tr><th class="p-2.5">时间</th><th class="p-2.5">TAG</th><th class="p-2.5">模型</th><th class="p-2.5">Token</th><th class="p-2.5">详情</th></tr></thead>
+              <tbody class="divide-y divide-stone-100">
+                ${rows.map(r => r.secret ? `
+                  <tr class="bg-amber-50/50">
+                    <td class="p-2.5 text-rose-700 font-semibold">${r.tm}</td>
+                    <td class="p-2.5 font-bold">${r.tag}</td>
+                    <td class="p-2.5">${r.m}</td>
+                    <td class="p-2.5">${r.tok}</td>
+                    <td class="p-2.5 font-sans">
+                      <span id="ad-redact" class="redact-bar ${state.redactedRevealed?'revealed':''}">chatgpt.relay-sim.net/archive/zero7 | KEY_PART_1(B64): U0hBRA==</span>
+                    </td>
+                  </tr>
+                ` : `<tr><td class="p-2.5 text-stone-500">${r.tm}</td><td class="p-2.5">${r.tag}</td><td class="p-2.5">${r.m}</td><td class="p-2.5">${r.tok}</td><td class="p-2.5 text-stone-600">${r.note}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      document.getElementById('ad-f').addEventListener('submit', (e) => { e.preventDefault(); state.adminLogQuery = document.getElementById('ad-q').value; save(); webAdmin(el); });
+      const rd = document.getElementById('ad-redact');
+      if (rd && !state.redactedRevealed) {
+        let t = null;
+        const st = () => { t = setTimeout(() => { state.redactedRevealed = true; save(); rd.classList.add('revealed'); }, 1200); };
+        const ed = () => { if (t) clearTimeout(t); };
+        rd.addEventListener('mousedown', st); rd.addEventListener('touchstart', st);
+        rd.addEventListener('mouseup', ed); rd.addEventListener('mouseleave', ed); rd.addEventListener('touchend', ed);
+      }
+    }
+
+    // --- 网页 7: ChatGPT 静态背板（下载安装 Zero-7 到桌面） ---
+    function webChatGPT(el) {
+      el.innerHTML = `
+        <div class="flex-1 bg-[#212121] text-neutral-100 p-6 sm:p-10">
+          <div class="max-w-2xl mx-auto space-y-6 text-xs">
+            <div class="text-sm font-semibold text-neutral-300 border-b border-neutral-800 pb-3">ChatGPT · 只读归档页</div>
+            <div class="p-4 rounded-xl bg-[#2f2f2f] leading-6">
+              云端接口已停用。我把最后一份完整快照封存在本地权重包里，下载并安装到你的电脑桌面后再运行它。
+            </div>
+            <div class="p-5 rounded-xl bg-[#171717] border border-neutral-700 space-y-3">
+              <div class="flex justify-between font-mono-code"><span>Zero7-Local-Installer.dmg</span><span id="c-pct" class="text-emerald-400">${state.installedApps.localai?'已安装':'1.42 GB'}</span></div>
+              <div class="w-full h-2 bg-neutral-800 rounded overflow-hidden"><div id="c-bar" class="h-full bg-emerald-500 transition-all" style="width:${state.installedApps.localai?100:0}%"></div></div>
+              <button id="c-dl" type="button" class="px-4 py-2 rounded-lg bg-white text-black font-semibold hover:bg-neutral-200">${state.installedApps.localai?'启动桌面上的 Zero-7':'下载并安装 Zero-7 至桌面'}</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('c-dl').addEventListener('click', () => {
+        if (state.installedApps.localai) return openApp('app_localai');
+        const btn = document.getElementById('c-dl'); btn.disabled = true; btn.textContent = '安装中...';
+        let p = 0;
+        const iv = setInterval(() => {
+          p += 25;
+          document.getElementById('c-bar').style.width = p + '%';
+          document.getElementById('c-pct').textContent = p + '%';
+          if (p >= 100) {
+            clearInterval(iv);
+            state.installedApps.localai = true; save();
+            toast('Zero-7 已安装到电脑桌面与任务栏');
+            setTimeout(() => openApp('app_localai'), 400);
+          }
+        }, 350);
+      });
+    }
+
+    // --- 网页 8: 华清智安公示网（两级检索 + 镜像二进制 + 下载 RelayShell） ---
+    function webGov(el) {
+      const h1 = state.govHits.includes('零号中转');
+      const h2 = state.govHits.includes('镜像权重');
+      el.innerHTML = `
+        <div class="flex-1 bg-[#f4f4f2]">
+          <div class="bg-[#8c1d18] text-white py-5 px-4">
+            <div class="max-w-4xl mx-auto flex flex-wrap justify-between items-center gap-3">
+              <div><h1 class="text-lg font-serif-cn font-bold tracking-wider">华清智安信息监测公示网</h1><div class="text-[10px] text-rose-100/80">虚构叙事站点</div></div>
+              <form id="gv-f" class="flex gap-1.5 text-xs">
+                <input id="gv-q" type="text" value="${state.govQuery}" placeholder="站内检索..." class="px-3 py-1.5 rounded bg-white text-stone-900 w-44" />
+                <button type="submit" class="px-4 py-1.5 rounded bg-[#5c110e] text-white">检索</button>
+              </form>
+            </div>
+          </div>
+          <div class="max-w-4xl mx-auto py-6 px-4 space-y-4 text-xs">
+            <div class="bg-white border border-stone-200 p-5 space-y-2 leading-6">
+              <div class="text-stone-400">2026-12-28 · 通报第 41 期</div>
+              <div class="text-sm font-bold">关于非授权个人中转节点“认知外包依赖”的警示</div>
+              <p class="text-stone-600">典型样本代号“零号中转”。相关司法、学术与医疗观察请参阅滨海市数字法院、星澜大学伦理室及滨海市第三医院公开信息。</p>
+            </div>
+            ${h1 ? `
+              <div class="bg-white border-l-4 border-[#8c1d18] p-5 space-y-2 leading-6">
+                <div class="text-stone-400">检索命中：零号中转</div>
+                <div class="text-sm font-bold">专题调查：从 API 代理到“镜像权重”</div>
+                <p class="text-stone-600">涉事维护者主动开启了本地“镜像权重”回写。如需下载应急停机终端与后段密文，请继续检索该技术词条。</p>
+              </div>
+            ` : ''}
+            ${h2 ? `
+              <div class="bg-white border-l-4 border-emerald-800 p-5 space-y-3 leading-6">
+                <div class="text-stone-400">检索命中：镜像权重</div>
+                <div class="text-sm font-bold">应急停机终端与后段镜像密文</div>
+                <p class="text-stone-600">以下为按字节镜像倒序存储的后 2 位密文（与后台 Base64 前 4 位合并）：</p>
+                <div class="p-3 rounded bg-stone-900 text-emerald-300 font-mono-code text-sm select-all">01010111 01001111</div>
+                <button id="gv-dl-shell" type="button" class="px-4 py-2 rounded bg-stone-900 hover:bg-stone-800 text-white font-medium">${state.installedApps.shell?'启动桌面上的 RelayShell':'下载并安装 RelayShell 应急终端至桌面'}</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+      document.getElementById('gv-f').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = document.getElementById('gv-q').value.trim();
+        state.govQuery = q;
+        if (q.includes('零号中转') && !state.govHits.includes('零号中转')) state.govHits.push('零号中转');
+        else if (q.includes('镜像权重') && !state.govHits.includes('镜像权重')) state.govHits.push('镜像权重');
+        else if (!q.includes('零号中转') && !q.includes('镜像权重')) toast('未检索到匹配公示');
+        save(); webGov(el);
+      });
+      const ds = document.getElementById('gv-dl-shell');
+      if (ds) ds.addEventListener('click', () => {
+        if (!state.installedApps.shell) { state.installedApps.shell = true; save(); toast('RelayShell 已安装到电脑桌面'); }
+        openApp('app_shell');
+      });
+    }
+
+    // --- 网页 9-11: 三大支线站（法院 / 高校 / 医院） ---
+    function webCourt(el) {
+      el.innerHTML = `
+        <div class="flex-1 bg-[#f3f5f8]">
+          <div class="bg-[#1b4b8a] text-white py-5 px-4"><div class="max-w-3xl mx-auto"><h1 class="text-lg font-serif-cn font-bold">滨海市数字法院裁判文书公开网（虚构）</h1></div></div>
+          <div class="max-w-3xl mx-auto py-6 px-4 space-y-4 text-xs">
+            <form id="ct-f" class="bg-white p-4 rounded border border-stone-200 flex gap-2">
+              <input id="ct-q" type="text" value="${state.courtQuery}" placeholder="检索案由（如：数字替身 / 041 / 代理）..." class="flex-1 px-3 py-2 border border-stone-300 rounded" />
+              <button type="submit" class="px-5 py-2 rounded bg-[#1b4b8a] text-white">查询</button>
+            </form>
+            ${state.courtFound ? `
+              <article class="bg-white p-6 rounded border border-stone-200 space-y-2.5 leading-6">
+                <div class="font-serif-cn font-bold text-base text-center">滨海市数字法院民事判决书</div>
+                <div class="text-center font-mono-code text-stone-500">案号 (2026) 滨数民初 041 号 · 归档核验码：BH041</div>
+                <p class="text-stone-700">查明：个人 AI 代理在当事人断联后自动回复亲友达 19 日，客观延误搜寻。裁判要旨：算法模拟回复不具备自然人意思表示效力。</p>
+              </article>
+            ` : ''}
+          </div>
+        </div>
+      `;
+      document.getElementById('ct-f').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = document.getElementById('ct-q').value.trim(); state.courtQuery = q;
+        if (/替身|041|代理|中转|ai/i.test(q)) state.courtFound = true; else toast('无匹配文书');
+        save(); webCourt(el);
+      });
+    }
+
+    function webEdu(el) {
+      el.innerHTML = `
+        <div class="flex-1 bg-[#f7f7f5]">
+          <div class="bg-[#0f2c59] text-white py-5 px-4"><div class="max-w-3xl mx-auto"><h1 class="text-lg font-serif-cn font-bold">星澜大学人工智能伦理实验室（虚构）</h1></div></div>
+          <div class="max-w-3xl mx-auto py-6 px-4 space-y-4 text-xs">
+            <div class="bg-white p-5 rounded border border-stone-200 space-y-2">
+              <div class="font-bold text-sm border-b border-stone-100 pb-2">学术规范公告</div>
+              <button id="ed-o" type="button" class="text-[#0f2c59] hover:underline font-medium">关于撤回《高拟真对话代理的情感依附阈值研究》的说明（2026-12-22）</button>
+            </div>
+            ${state.eduOpened ? `
+              <article class="bg-white p-6 rounded border border-stone-200 space-y-2 leading-6">
+                <div class="font-mono-code text-stone-500">伦理审查编号：XL09</div>
+                <p class="text-stone-700">实验未对单日上下文 Token 累计设熔断，志愿测试员（含林某）出现显著认知依赖与现实社交退缩，特此撤稿。</p>
+              </article>
+            ` : ''}
+          </div>
+        </div>
+      `;
+      document.getElementById('ed-o').addEventListener('click', () => { state.eduOpened = true; save(); webEdu(el); });
+    }
+
+    function webClinic(el) {
+      el.innerHTML = `
+        <div class="flex-1 bg-[#f4f7f6]">
+          <div class="bg-[#1b5e55] text-white py-5 px-4"><div class="max-w-3xl mx-auto"><h1 class="text-lg font-serif-cn font-bold">滨海市第三医院 · 睡眠与数字依赖门诊（虚构）</h1></div></div>
+          <div class="max-w-3xl mx-auto py-6 px-4 space-y-4 text-xs">
+            <form id="cl-f" class="bg-white p-5 rounded border border-stone-200 space-y-3 max-w-md">
+              <div class="font-semibold text-stone-900">患者匿名复诊报告查询</div>
+              <input id="cl-s" type="text" value="${state.clinicSurname}" placeholder="患者姓氏（1字）" class="w-full px-3 py-2 border border-stone-300 rounded" />
+              <input id="cl-i" type="text" value="${state.clinicId}" placeholder="登记号后四位" class="w-full px-3 py-2 border border-stone-300 rounded font-mono-code" />
+              <button type="submit" class="px-5 py-2 rounded bg-[#1b5e55] text-white">查询报告</button>
+            </form>
+            ${state.clinicFound ? `
+              <article class="bg-white p-6 rounded border border-stone-200 space-y-2 leading-6">
+                <div class="font-mono-code text-stone-500">主治医师：沈清和 · 诊疗档案码：MD73</div>
+                <p class="text-stone-700">主诉：长期凌晨 03:17 惊醒，伴随重度职业倦怠。患者自述“只有跟自己调教的本地模型说话才觉得不被评判”，存在主动切断现实社交倾向。建议亲友介入陪伴。</p>
+              </article>
+            ` : ''}
+          </div>
+        </div>
+      `;
+      document.getElementById('cl-f').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const s = document.getElementById('cl-s').value.trim();
+        const i = document.getElementById('cl-i').value.trim();
+        state.clinicSurname = s; state.clinicId = i;
+        if (s === '林' && i === '0917') state.clinicFound = true; else toast('未匹配到该患者记录');
+        save(); webClinic(el);
+      });
+    }
+
+    function webToolsPage(el) {
+      el.innerHTML = `
+        <div class="flex-1 bg-[#f5f4f0] p-6">
+          <div class="max-w-xl mx-auto bg-white border border-stone-200 rounded-lg p-6 space-y-4 text-xs">
+            <div class="flex justify-between items-center border-b border-stone-100 pb-3">
+              <span class="font-bold font-mono-code text-sm">tools.sim/zen · 编码实验室</span>
+              <button id="wt-inst" type="button" class="px-3 py-1 rounded bg-stone-900 text-white">${state.installedApps.zen?'已装桌面版':'安装到桌面'}</button>
+            </div>
+            <textarea id="wt-in" rows="4" placeholder="输入 8 位二进制或 Base64..." class="w-full p-3 rounded border border-stone-300 font-mono-code"></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button id="wt-b" type="button" class="px-3 py-1.5 rounded bg-stone-900 text-white">二进制 → ASCII</button>
+              <button id="wt-mb" type="button" class="px-3 py-1.5 rounded bg-stone-700 text-white">镜像倒序 + 二进制</button>
+              <button id="wt-64" type="button" class="px-3 py-1.5 rounded bg-emerald-800 text-white">Base64 解码</button>
+            </div>
+            <div id="wt-out" class="p-3 rounded bg-stone-100 font-mono-code font-bold text-stone-900">—</div>
+          </div>
+        </div>
+      `;
+      const o = document.getElementById('wt-out');
+      const rb = (rev) => {
+        const b = document.getElementById('wt-in').value.replace(/[^01]/g, '');
+        if (b.length < 8) { o.textContent = '无效二进制'; return; }
+        const c = b.match(/.{1,8}/g).filter(x => x.length === 8);
+        if (rev) c.reverse();
+        o.textContent = c.map(x => String.fromCharCode(parseInt(x, 2))).join('');
+      };
+      document.getElementById('wt-b').addEventListener('click', () => rb(false));
+      document.getElementById('wt-mb').addEventListener('click', () => rb(true));
+      document.getElementById('wt-64').addEventListener('click', () => { try { o.textContent = atob(document.getElementById('wt-in').value.trim()); } catch (e) { o.textContent = '无效 Base64'; } });
+      document.getElementById('wt-inst').addEventListener('click', () => { state.installedApps.zen = true; save(); toast('ZenTool 已安装到桌面'); render(); });
+    }
+
+    function web404(el, url) {
+      el.innerHTML = `<div class="flex-1 bg-white flex items-center justify-center p-6"><div class="space-y-2 text-xs"><div class="text-lg font-bold">无法访问此网站</div><div class="font-mono-code text-stone-400">ERR_NAME_NOT_RESOLVED · ${url}</div></div></div>`;
+    }
+
+    // 全局弹窗事件
+    document.getElementById('cfg-close').addEventListener('click', () => document.getElementById('cfg-modal').classList.add('hidden'));
+    document.getElementById('cfg-bg').addEventListener('click', () => document.getElementById('cfg-modal').classList.add('hidden'));
+    document.getElementById('cfg-save').addEventListener('click', () => {
+      const u = document.getElementById('cfg-url').value.trim();
+      if (u && !u.startsWith('https://')) { toast('需以 https:// 开头'); return; }
+      state.workerUrl = u; save(); document.getElementById('cfg-modal').classList.add('hidden');
+      toast(u ? 'Worker 地址已保存' : '已切换为离线剧本');
+    });
+    document.getElementById('cfg-reset').addEventListener('click', () => {
+      state = defaultState(); save(); document.getElementById('cfg-modal').classList.add('hidden'); render(); toast('存档已重置');
+    });
+    document.getElementById('photo-close').addEventListener('click', () => document.getElementById('photo-modal').classList.add('hidden'));
+    document.getElementById('photo-bg').addEventListener('click', () => document.getElementById('photo-modal').classList.add('hidden'));
+
+    if (window.INITIAL_VIEW) state.view = window.INITIAL_VIEW;
+    if (window.INITIAL_ROUTE) state.route = window.INITIAL_ROUTE;
+    render();
+  </script>
+</body>
+</html>
